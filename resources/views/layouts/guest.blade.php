@@ -18,6 +18,7 @@
     </head>
     {{-- class="bg-gray-100 flex items-center justify-center h-screen" --}}
     <body>
-        {{ $slot }}
+        {{-- {{ $slot }} --}}
+        @yield('content')
     </body>
 </html>

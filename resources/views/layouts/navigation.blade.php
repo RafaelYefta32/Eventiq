@@ -267,9 +267,9 @@
             <a href="#" class="text-sm/6 font-semibold text-white">Company</a>
         </div>
 
-        @if (!Auth::user())
+        @if (!$jwt_user)
             <div class="hidden lg:flex lg:flex-1 lg:justify-end">
-                <a href="#" class="text-sm/6 font-semibold text-gray-900">Log in <span
+                <a href="{{ route('login') }}" class="text-sm/6 font-semibold text-white">Log in <span
                         aria-hidden="true">&rarr;</span></a>
             </div>
         @else
@@ -285,8 +285,8 @@
                 <div class="hidden z-50 my-4 w-56 text-base list-none bg-white rounded divide-y divide-gray-100 shadow dark:bg-gray-700 dark:divide-gray-600"
                     id="dropdown">
                     <div class="py-3 px-4">
-                        <span class="block text-sm font-semibold text-gray-900 dark:text-white">{{Auth::user()->name}}</span>
-                        <span class="block text-sm text-gray-500 truncate dark:text-gray-400">{{Auth::user()->email}}</span>
+                        <span class="block text-sm font-semibold text-gray-900 dark:text-white">{{$jwt_user['name']}}</span>
+                        <span class="block text-sm text-gray-500 truncate dark:text-gray-400">{{$jwt_user['email']}}</span>
                     </div>
                     <ul class="py-1 text-gray-500 dark:text-gray-400" aria-labelledby="dropdown">
                         <li>
@@ -303,8 +303,7 @@
                     <ul class="py-1 text-gray-500 dark:text-gray-400" aria-labelledby="dropdown">
                         <li>
                             <a href="{{ route('logout') }}"
-                                class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Sign
-                                out</a>
+                                class="block py-2 px-4 text-sm hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Log Out</a>
                         </li>
                     </ul>
                 </div>

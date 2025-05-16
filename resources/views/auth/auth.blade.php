@@ -1,6 +1,8 @@
-<x-guest-layout>
+@extends('layouts.guest')
+
+@section('content')
     <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    {{-- <x-auth-session-status class="mb-4" :status="session('status')" /> --}}
 
     {{-- <form method="POST" action="{{ route('login') }}">
         @csrf
@@ -113,11 +115,13 @@
                         <div class="input-boxes">
                             <div class="input-box">
                                 <i class="fas fa-envelope"></i>
-                                <input type="email" placeholder="Enter your email" id="email" name="email" required />
+                                <input type="email" placeholder="Enter your email" id="email" name="email"
+                                    required />
                             </div>
                             <div class="input-box">
                                 <i class="fas fa-lock"></i>
-                                <input type="password" placeholder="Enter your password" id="password" name="password" required />
+                                <input type="password" placeholder="Enter your password" id="password" name="password"
+                                    required />
                             </div>
                             <div class="text"><a href="#">Forgot password?</a></div>
                             <div class="button input-box">
@@ -130,41 +134,48 @@
                 </div>
                 <div class="signup-form">
                     <div class="title">Signup</div>
-                    <form method="POST" action="{{ route('register.store') }}">
+                    <form method="POST" action="{{ route('register') }}">
                         @csrf
                         <div class="input-boxes">
                             <div class="input-box">
                                 <i class="fas fa-user"></i>
-                                <input type="text" id="name" name="name" placeholder="Enter your name" required />
+                                <input type="text" id="name" name="name" placeholder="Enter your name"
+                                    required />
                             </div>
                             <div class="input-box">
                                 <i class="fas fa-envelope"></i>
-                                <input type="email" id="email" name="email" placeholder="Enter your email" required />
+                                <input type="email" id="email" name="email" placeholder="Enter your email"
+                                    required />
                             </div>
                             <div class="input-box">
                                 <i class="fas fa-phone"></i>
-                                <input type="number" id="phone_number" name="phone_number" placeholder="Enter phone number" required />
+                                <input type="number" id="phone_number" name="phone_number" placeholder="Enter phone number"
+                                    required />
                             </div>
+                            <input type="text" id="role" name="role" value="Member"
+                                hidden />
                             <div class="flex space-x-4">
                                 <div class="input-box flex-1 mr-2">
                                     <i class="fas fa-lock"></i>
-                                    <input type="password" placeholder="Enter your password" id="password" name="password" required style="font-size: 0.85rem;" />
+                                    <input type="password" placeholder="Enter your password" id="password" name="password"
+                                        required style="font-size: 0.85rem;" />
                                 </div>
                                 <div class="input-box flex-1 ml-2">
                                     <i class="fas fa-lock"></i>
-                                    <input type="password" id="password_confirmation" name="password_confirmation" placeholder="Confirm Password" required style="font-size: 0.85rem;" />
+                                    <input type="password" id="password_confirmation" name="password_confirmation"
+                                        placeholder="Confirm Password" required style="font-size: 0.85rem;" />
                                 </div>
                             </div>
                             <div class="button input-box">
-                                <input type="submit" value="Sumbit" />
+                                <input type="submit" value="Submit" />
                             </div>
                             <div class="text sign-up-text">Already have an account? <label for="flip">Login
-                                    now</label></div>
+                                    now</label>
+                            </div>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
     </div>
-
-</x-guest-layout>
+@endsection

@@ -3,6 +3,9 @@
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use App\Http\Middleware\WebRole; 
+use App\Http\Middleware\WebAuth;
+use App\Http\Middleware\WebGuest;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -12,6 +15,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         //
+        $middleware->alias([
+            'role' => WebRole::class,
+            'auth' => WebAuth::class,
+            'guest' => WebGuest::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
