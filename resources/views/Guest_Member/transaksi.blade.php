@@ -1,0 +1,75 @@
+@extends('layouts.app')
+
+@section('content')
+    <div class="max-w-6xl mx-auto px-4 py-10 mt-10 mb-20">
+        <h1 class="text-3xl font-bold mb-6">Transaksi</h1>
+
+        <div class="flex flex-col md:flex-row items-center gap-4 mb-6">
+            <div class="flex w-full md:w-1/2 relative">
+                <input type="text" placeholder="Cari nama event"
+                    class="w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                <div class="absolute right-3 top-2.5 text-gray-500">
+                    🔍
+                </div>
+            </div>
+
+            <select class="w-full md:w-1/2 border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                <option>All Transaction</option>
+                <option>Payment Success</option>
+                <option>Payment Expired</option>
+                <option>Payment Cancelled</option>
+                <option>Waiting for Payment</option>
+            </select>
+        </div>
+
+        <!-- Jika tidak ada transaksi -->
+        {{-- <div class="text-center mt-20">
+            <img src="{{ asset('img/transaction_evnt.png') }}" alt="No Transaction" class="mx-auto mb-2 w-40 h-40 object-contain" />
+            <p class="text-2xl font-black">Belum Ada Transaksi</p>
+            <p class="text-gray-500">Riwayat transaksi Anda akan ditampilkan di sini.</p>
+        </div> --}}
+
+        <!-- Jika ada transaksi -->
+        <!-- Kartu Transaksi -->
+        <div class="border rounded-md overflow-hidden shadow-sm">
+
+            <div class="flex flex-col md:flex-row items-start gap-4 p-4 bg-gray-100">
+                <!-- Thumbnail Tiket -->
+                <img src="{{ asset('img/fly-evnt.jpg') }}" alt="Tiket" class="w-40 h-40 object-cover border" />
+
+                <!-- Info Transaksi -->
+                <div class="flex flex-col w-full gap-10 h-full min-h-full">
+                    <div>
+                        <h2 class="font-semibold text-lg">
+                            Avatar: The Legend of Aang – A Musical Journey / SIS Palembang Year-End Concert 2025
+                        </h2>
+                        <p class="flex items-center text-orange-500 mt-1">
+                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path d="M12 8v4l3 3" />
+                                <circle cx="12" cy="12" r="10" />
+                            </svg>
+                            Waiting For Payment
+                        </p>
+                    </div>
+                    <div class="flex flex-col md:flex-row w-full items-start md:items-end gap-4">
+                        <div class="flex-1 space-y-1">
+                            <p><span class="font-bold">Tanggal Transaksi:</span> <br> Mei 2025, 12:52 WIB</p>
+                        </div>
+                        <div class="flex-1 space-y-1">
+                            <p><span class="font-bold">Total:</span><br> Rp 542.125</p>
+                        </div>
+                        <!-- Tombol Detail -->
+                        <div class="md:ml-6">
+                            <a href="{{ route('transaction-detail')}}"
+                                class="bg-blue-100 text-blue-700 px-4 py-2 rounded-md font-medium hover:bg-blue-200">
+                                Lihat Detail
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+@endsection

@@ -13,7 +13,7 @@ const login = async (req, res) => {
         })
 
         if (!user) {
-            return res.status(404).json({ message: 'User not found' });
+            return res.status(404).json({ message: 'Invalid Email' });
         }
 
         const isMatch = await bcrypt.compare(password, user.password);
@@ -59,6 +59,5 @@ const verifyToken = (req, res, next) => {
     }
 }
 
-const logout = 
 
 module.exports = { login, verifyToken };

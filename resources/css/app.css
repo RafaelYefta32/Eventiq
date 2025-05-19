@@ -2,6 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import "tailwindcss";
+/* @import "tailwindcss"; */
 @import "flowbite/src/themes/default";
-@source "../../node_modules/flowbite";
+

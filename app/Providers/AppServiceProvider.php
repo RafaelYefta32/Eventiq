@@ -22,6 +22,7 @@ class AppServiceProvider extends ServiceProvider
         //
         view()->composer('*', function ($view) {
             $view->with('jwt_user', session('jwt_user'));
+            $view->with('jwt_token', session('jwt_token'));
         });
     }
 }

@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+
+class UserController extends Controller
+{
+    private $apiUrl = 'http://localhost:3000/api';
+    /**
+     * Display a listing of the resource.
+     */
+    public function index()
+    {
+        $response = Http::get($this->apiUrl . '/users');
+        $users = $response->json();
+        return view('admin.user', compact('users'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
+    {
+        //
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        //
+        $create = Http::post($this->apiUrl . '/users/create', [
+            'name' => $request->input('name'),
+            'email' => $request->input('email'),
+            'password' => $request->input('password'),
+            'phone_number' => $request->input('phone_number'),
+            'role' => $request->input('role'),
+            'status' => $request->input('status'),
+        ]);
+
+        if($create->successful()){
+            session()->flash('success', 'User Berhasil ditambahkan.');
+    
+            return redirect()->route('admin-user');
+        }
+        return redirect()->back()->withErrors(['error' => $create->json()['message']]);
+
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(string $id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id)
+    {
+        //
+        $user = session('jwt_user');
+
+        $update = Http::withToken(session('jwt_token'))->put($this->apiUrl . '/users/update/' . $id, [
+            'name' => $request->input('name'),
+            'email' => $request->input('email'),
+            'password' => $request->input('password'),
+            'phone_number' => $request->input('phone_number'),
+            'role' => $request->input('role'),
+            'status' => $request->input('status'),
+        ]);
+        
+        if($update->successful()){
+            if($user['_id'] == $id){
+                session([
+                    'jwt_token' => session('jwt_token'), // simpan token ke session
+                    'jwt_user' => $update->json()['user'], // simpan user info ke session
+                ]);
+            }
+            session()->flash('success', 'Profile berhasil diupdate.');
+
+            return redirect()->back();
+        }
+        return redirect()->back()->withErrors(['error' => $update->json()['message']]);
+        
+
+
+        
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        //
+    }
+}

@@ -152,7 +152,7 @@
                                 <input type="number" id="phone_number" name="phone_number" placeholder="Enter phone number"
                                     required />
                             </div>
-                            <input type="text" id="role" name="role" value="Member"
+                            <input type="text" id="role" name="role" value="Admin"
                                 hidden />
                             <div class="flex space-x-4">
                                 <div class="input-box flex-1 mr-2">
