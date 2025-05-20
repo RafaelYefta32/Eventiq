@@ -56,10 +56,40 @@ Route::middleware('auth')->group(function(){
         Route::get('/admin/user', [UserController::class, 'index'])->name('admin-user');
         
         Route::post('/admin/user', [UserController::class, 'store'])->name('admin-user-create');
+        Route::put('/admin/user/{user}', [UserController::class, 'update'])->name('admin-user-edit');
 
         Route::get('/admin/profile', function(){
             return view('admin.profile');
         })->name('admin-profile');
+
+    });
+
+    Route::middleware(['role:Panitia'])->group(function(){
+
+        Route::get('/panitia/dashboard', function () {
+            return view('panitia.dashboard');
+        })->name('panitia-dashboard');
+
+        Route::get('/panitia/profile', function(){
+            return view('panitia.profile');
+        })->name('panitia-profile');
+
+        Route::get('/panitia/event', function(){
+            return view('panitia.event');
+        })->name('panitia-event');
+        
+    });
+
+    Route::middleware(['role:Keuangan'])->group(function(){
+
+        Route::get('/keuangan/dashboard', function () {
+            return view('keuangan.dashboard');
+        })->name('keuangan-dashboard');
+
+        Route::get('/keuangan/profile', function(){
+            return view('keuangan.profile');
+        })->name('keuangan-profile');
+
 
     });
     

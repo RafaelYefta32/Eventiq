@@ -89,13 +89,14 @@
                         @foreach ($users as $user)
                             <tr class="border-b dark:border-gray-700">
                                 <th scope="row"
-                                    class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white">{{ $user['name'] }}</th>
+                                    class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap dark:text-white">
+                                    {{ $user['name'] }}</th>
                                 <td class="px-4 py-3">{{ $user['email'] }}</td>
                                 <td class="px-4 py-3">{{ $user['role'] }}</td>
                                 <td class="px-4 py-3">{{ $user['phone_number'] }}</td>
                                 <td class="px-4 py-3">{{ $user['status'] }}</td>
                                 <td class="px-4 py-3 flex items-center justify-end">
-                                    <button id="apple-imac-27-dropdown-button" data-dropdown-toggle="apple-imac-27-dropdown"
+                                    <button id="user-dropdown-button" data-dropdown-toggle="{{ $user['_id'] }}-dropdown"
                                         class="inline-flex items-center p-0.5 text-sm font-medium text-center text-gray-500 hover:text-gray-800 rounded-lg focus:outline-none dark:text-gray-400 dark:hover:text-gray-100"
                                         type="button">
                                         <svg class="w-5 h-5" aria-hidden="true" fill="currentColor" viewbox="0 0 20 20"
@@ -104,7 +105,7 @@
                                                 d="M6 10a2 2 0 11-4 0 2 2 0 014 0zM12 10a2 2 0 11-4 0 2 2 0 014 0zM16 12a2 2 0 100-4 2 2 0 000 4z" />
                                         </svg>
                                     </button>
-                                    <div id="apple-imac-27-dropdown"
+                                    <div id="{{ $user['_id'] }}-dropdown"
                                         class="hidden z-10 w-44 bg-white rounded divide-y divide-gray-100 shadow dark:bg-gray-700 dark:divide-gray-600">
                                         <ul class="py-1 text-sm text-gray-700 dark:text-gray-200"
                                             aria-labelledby="apple-imac-27-dropdown-button">
@@ -113,7 +114,8 @@
                                                     class="block py-2 px-4 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Show</a>
                                             </li>
                                             <li>
-                                                <a href="#"
+                                                <a href="#" data-modal-target="Edit{{ $user['_id'] }}"
+                                                    data-modal-toggle="Edit{{ $user['_id'] }}"
                                                     class="block py-2 px-4 hover:bg-gray-100 dark:hover:bg-gray-600 dark:hover:text-white">Edit</a>
                                             </li>
                                         </ul>
@@ -124,9 +126,145 @@
                                     </div>
                                 </td>
                             </tr>
+
+                            <!-- Edit modal -->
+                            <div id="Edit{{ $user['_id'] }}" tabindex="-1" aria-hidden="true"
+                                class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
+                                <div class="relative p-4 w-full max-w-2xl h-full md:h-auto">
+                                    <!-- Modal content -->
+                                    <div
+                                        class="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 sm:p-5 max-h-screen overflow-y-auto">
+                                        <!-- Modal header -->
+                                        <div
+                                            class="flex justify-between items-center pb-4 mb-4 rounded-t border-b sm:mb-5 dark:border-gray-600">
+                                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+                                                Edit User
+                                            </h3>
+                                            <button type="button"
+                                                class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 ml-auto inline-flex items-center dark:hover:bg-gray-600 dark:hover:text-white"
+                                                data-modal-toggle="Edit{{ $user['_id'] }}">
+                                                <svg aria-hidden="true" class="w-5 h-5" fill="currentColor"
+                                                    viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+                                                    <path fill-rule="evenodd"
+                                                        d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                                                        clip-rule="evenodd"></path>
+                                                </svg>
+                                                <span class="sr-only">Close modal</span>
+                                            </button>
+                                        </div>
+                                        <!-- Modal body -->
+                                        <form action="{{ route('admin-user-edit', $user['_id']) }}" method="post"
+                                            enctype="multipart/form-data">
+                                            @csrf
+                                            @method('PUT')
+                                            <div class="grid gap-3 mb-4 sm:grid-cols-2">
+                                                <div>
+                                                    <label for="name"
+                                                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Nama</label>
+                                                    <input type="text" name="name" id="name"
+                                                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                                        placeholder="John Doe" value="{{ $user['name'] }}" required
+                                                        autocomplete="off" maxlength="100">
+                                                </div>
+                                                <div>
+                                                    <label for="email"
+                                                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Email</label>
+                                                    <input type="email" name="email" id="email"
+                                                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                                        placeholder="john.doe@email.com" value="{{ $user['email'] }}"
+                                                        required autocomplete="off" maxlength="45">
+                                                </div>
+                                                <div>
+                                                    <label for="phone_number"
+                                                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Phone
+                                                        Number</label>
+                                                    <input type="number" name="phone_number" id="phone_number"
+                                                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                                        placeholder="08123456789" value="{{ $user['phone_number'] }}"
+                                                        required autocomplete="off" maxlength="45">
+                                                </div>
+                                                <div>
+                                                    <label for="role"
+                                                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Role</label>
+                                                    <select id="role" name="role"
+                                                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                                                        <option value="Member"
+                                                            {{ $user['role'] == 'Member' ? 'selected' : '' }}>Member
+                                                        </option>
+                                                        <option value="Admin"
+                                                            {{ $user['role'] == 'Admin' ? 'selected' : '' }}>Admin</option>
+                                                        <option value="Keuangan"
+                                                            {{ $user['role'] == 'Keuangan' ? 'selected' : '' }}>Tim
+                                                            Keuangan</option>
+                                                        <option value="Panitia"
+                                                            {{ $user['role'] == 'Panitia' ? 'selected' : '' }}>Panitia
+                                                        </option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label for="status"
+                                                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Status</label>
+                                                    <select id="status" name="status"
+                                                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
+                                                        <option value="Active"
+                                                            {{ $user['status'] == 'Active' ? 'selected' : '' }}>Active
+                                                        </option>
+                                                        <option value="Inactive"
+                                                            {{ $user['status'] == 'Inactive' ? 'selected' : '' }}>Inactive
+                                                        </option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label for="adasd"
+                                                        class="mb-2 text-sm font-medium text-gray-900 dark:text-white hidden">Password</label>
+                                                    <input type="text" name="adasd" id="adasd"
+                                                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600  w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500 hidden"
+                                                        placeholder="*****" autocomplete="off" maxlength="100">
+                                                </div>
+                                                <div>
+                                                    <label for="password"
+                                                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Password</label>
+                                                    <input type="password" name="password" id="password"
+                                                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                                        placeholder="*****" autocomplete="off" maxlength="100">
+                                                </div>
+                                                <div>
+                                                    <label for="password_confirmation"
+                                                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Password
+                                                        Confirmation</label>
+                                                    <input type="password" name="password_confirmation"
+                                                        id="password_confirmation"
+                                                        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
+                                                        placeholder="*****" autocomplete="off" maxlength="100">
+                                                </div>
+                                                {{-- <div>
+                                    <label class="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                                        for="file_input">Profile Picture</label>
+                                    <input
+                                        class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none  dark:placeholder-gray-400"
+                                        aria-describedby="file_input_help" id="file_input" name="file_input"
+                                        type="file" accept="image/png,image/jpg,image/jpeg">
+                                    <p class="mt-1 text-sm text-gray-400 dark:text-gray-300" id="file_input_help">PNG,
+                                        JPG, or JPEG (MAX. 2 MB).</p>
+                                                </div> --}}
+                                            </div>
+                                            <button type="submit"
+                                                class="inline-flex items-center text-white bg-blue-700 hover:bg-blue-600 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
+                                                <svg class="mr-1 -ml-1 w-6 h-6" aria-hidden="true"
+                                                    xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                    fill="currentColor" viewBox="0 0 24 24">
+                                                    <path fill-rule="evenodd"
+                                                        d="M5 8a4 4 0 1 1 7.796 1.263l-2.533 2.534A4 4 0 0 1 5 8Zm4.06 5H7a4 4 0 0 0-4 4v1a2 2 0 0 0 2 2h2.172a2.999 2.999 0 0 1-.114-1.588l.674-3.372a3 3 0 0 1 .82-1.533L9.06 13Zm9.032-5a2.907 2.907 0 0 0-2.056.852L9.967 14.92a1 1 0 0 0-.273.51l-.675 3.373a1 1 0 0 0 1.177 1.177l3.372-.675a1 1 0 0 0 .511-.273l6.07-6.07a2.91 2.91 0 0 0-.944-4.742A2.907 2.907 0 0 0 18.092 8Z"
+                                                        clip-rule="evenodd" />
+                                                </svg>
+
+                                                Edit User
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
                         @endforeach
-
-
                     </tbody>
                 </table>
             </div>
@@ -176,7 +314,8 @@
                                 </div>
                                 <div>
                                     <label for="phone_number"
-                                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Phone Number</label>
+                                        class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Phone
+                                        Number</label>
                                     <input type="number" name="phone_number" id="phone_number"
                                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-600 focus:border-primary-600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
                                         placeholder="08123456789" required autocomplete="off" maxlength="45">
@@ -186,10 +325,10 @@
                                         class="block mb-2 text-sm font-medium text-gray-900 dark:text-white">Role</label>
                                     <select id="role" name="role"
                                         class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500">
-                                            <option value="Member">Member</option>
-                                            <option value="Admin">Admin</option>
-                                            <option value="Keuangan">Tim Keuangan</option>
-                                            <option value="Panitia">Panitia</option>
+                                        <option value="Member">Member</option>
+                                        <option value="Admin">Admin</option>
+                                        <option value="Keuangan">Tim Keuangan</option>
+                                        <option value="Panitia">Panitia</option>
                                     </select>
                                 </div>
                                 <div>
@@ -249,9 +388,10 @@
                 </div>
             </div>
 
+            {{ $users->links() }}
         </div>
 
-        <nav class="flex flex-col md:flex-row justify-between items-start md:items-center space-y-3 md:space-y-0 p-4"
+        {{-- <nav class="flex flex-col md:flex-row justify-between items-start md:items-center space-y-3 md:space-y-0 p-4"
             aria-label="Table navigation">
             <span class="text-sm font-normal text-gray-500 dark:text-gray-400">
                 Showing
@@ -305,7 +445,7 @@
                     </a>
                 </li>
             </ul>
-        </nav>
+        </nav> --}}
     </section>
 @endsection
 

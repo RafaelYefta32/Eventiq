@@ -48,15 +48,17 @@ class AuthController extends Controller
                 'jwt_token' => $login->json()['data']['token'], // simpan token ke session
                 'jwt_user' => $login->json()['data']['user'], // simpan user info ke session
             ]);
-            
+
+            session()->flash('success', 'Welcome, '.$login->json()['data']['user']['name']);
+
             if($login->json()['data']['user']['role'] == 'Admin') {
                 return redirect('/admin/dashboard');
             } else if ($login->json()['data']['user']['role'] == 'Member') {
                 return redirect('/');
             } else if ($login->json()['data']['user']['role'] == 'Keuangan') {
-                return redirect('/'); 
-            } else if ($login->json()['data']['user']['role'] == 'panitia') {
-                return redirect('/'); 
+                return redirect('/keuangan/dashboard'); 
+            } else if ($login->json()['data']['user']['role'] == 'Panitia') {
+                return redirect('/panitia/dashboard'); 
             } else {
                 return redirect('/'); 
             }

@@ -1,5 +1,5 @@
 @extends('layouts.layout')
 
 @section('content')
-    <h1>Ini Dashboard</h1>
+    <h1>Ini Admin</h1>
 @endsection

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class UserController extends Controller
 {
@@ -15,7 +16,22 @@ class UserController extends Controller
     {
         $response = Http::get($this->apiUrl . '/users');
         $users = $response->json();
-        return view('admin.user', compact('users'));
+
+        // Manual pagination
+        $currentPage = request()->get('page', 1);
+        $perPage = 5;
+        $offset = ($currentPage - 1) * $perPage;
+        $items = array_slice($users, $offset, $perPage);
+
+        $paginatedUsers = new LengthAwarePaginator(
+            $items,
+            count($users),
+            $perPage,
+            $currentPage,
+            ['path' => request()->url(), 'query' => request()->query()]
+        );
+
+        return view('admin.user')->with('users', $paginatedUsers);
     }
 
     /**
