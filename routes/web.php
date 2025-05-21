@@ -77,6 +77,18 @@ Route::middleware('auth')->group(function(){
         Route::get('/panitia/event', function(){
             return view('panitia.event');
         })->name('panitia-event');
+
+        Route::get('/panitia/eventDetail', function(){
+            return view('panitia.eventDetail');
+        })->name('panitia-event-detail');
+
+        Route::get('/panitia/eventAdd', function(){
+            return view('panitia.eventAdd');
+        })->name('panitia-event-add');
+
+        Route::get('/panitia/eventEdit', function(){
+            return view('panitia.eventEdit');
+        })->name('panitia-event-edit');
         
     });
 
@@ -85,6 +97,10 @@ Route::middleware('auth')->group(function(){
         Route::get('/keuangan/dashboard', function () {
             return view('keuangan.dashboard');
         })->name('keuangan-dashboard');
+
+        Route::get('/keuangan/payment', function(){
+            return view('keuangan.payment');
+        })->name('keuangan-payment');
 
         Route::get('/keuangan/profile', function(){
             return view('keuangan.profile');

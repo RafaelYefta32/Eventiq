@@ -487,7 +487,7 @@
                             </a>
                         </li>
                         <li>
-                            <a href="#"
+                            <a href="{{ route('keuangan-payment') }}"
                                 class="flex items-center p-2 text-base font-medium text-blue-900 rounded-lg dark:text-white hover:bg-blue-100 dark:hover:bg-blue-700 group">
                                 <svg class="w-6 h-6 text-blue-700 transition duration-75 dark:text-blue-400 group-hover:text-blue-900 dark:group-hover:text-white"
                                     aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24"
@@ -497,7 +497,7 @@
                                         clip-rule="evenodd" />
                                 </svg>
 
-                                <span class="ml-3">Registration</span>
+                                <span class="ml-3">Payment</span>
                             </a>
                         </li>
                     </ul>
@@ -586,6 +586,7 @@
         </main>
     </div>
 
+    @yield('ExtraJS')
     <script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @if (session('success'))
