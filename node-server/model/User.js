@@ -28,6 +28,10 @@ const userSchema = new mongoose.Schema({
     enum: ['Active', 'Inactive'],
     default: 'Active',
   },
+  profile_picture: {
+    type: String,
+    default: 'defaultpp.jpg',
+  },
   createdAt: {
         type: Date,
         default: Date.now,

@@ -153,7 +153,7 @@
                                             </button>
                                         </div>
                                         <!-- Modal body -->
-                                        <form action="{{ route('admin-user-edit', $user['_id']) }}" method="post"
+                                        <form action="{{ route('admin-user-edit', $user['_id']) }}" method="POST"
                                             enctype="multipart/form-data">
                                             @csrf
                                             @method('PUT')
@@ -247,6 +247,21 @@
                                     <p class="mt-1 text-sm text-gray-400 dark:text-gray-300" id="file_input_help">PNG,
                                         JPG, or JPEG (MAX. 2 MB).</p>
                                                 </div> --}}
+                                                <div class="col-span-2">
+                                                    <label class="block mb-1 font-medium">Profile Picture</label>
+                                                    <div class="flex items-center gap-3 px-4 py-2 bg-white border border-gray-300 rounded cursor-pointer hover:bg-gray-50 w-full" onclick="document.getElementById('profile_picture_{{ $user['_id'] }}').click();">
+                                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                                            class="h-5 w-5 text-gray-600" viewBox="0 0 20 20"
+                                                            fill="currentColor">
+                                                            <path
+                                                                d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V7.414a2 2 0 00-.586-1.414l-3.414-3.414A2 2 0 0012.586 2H4zm6 10a2 2 0 110-4 2 2 0 010 4z" />
+                                                        </svg>
+                                                        <span id="file-name-{{ $user['_id'] }}">Pilih file</span>
+                                                        <input id="profile_picture_{{ $user['_id'] }}" name="profile_picture" type="file"
+                                                            style="display:none;" onchange="updateFileNameEdit(this, '{{ $user['_id'] }}')"
+                                                            accept=".png, .jpg, .jpeg">
+                                                    </div>
+                                                </div>
                                             </div>
                                             <button type="submit"
                                                 class="inline-flex items-center text-white bg-blue-700 hover:bg-blue-600 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
@@ -257,7 +272,6 @@
                                                         d="M5 8a4 4 0 1 1 7.796 1.263l-2.533 2.534A4 4 0 0 1 5 8Zm4.06 5H7a4 4 0 0 0-4 4v1a2 2 0 0 0 2 2h2.172a2.999 2.999 0 0 1-.114-1.588l.674-3.372a3 3 0 0 1 .82-1.533L9.06 13Zm9.032-5a2.907 2.907 0 0 0-2.056.852L9.967 14.92a1 1 0 0 0-.273.51l-.675 3.373a1 1 0 0 0 1.177 1.177l3.372-.675a1 1 0 0 0 .511-.273l6.07-6.07a2.91 2.91 0 0 0-.944-4.742A2.907 2.907 0 0 0 18.092 8Z"
                                                         clip-rule="evenodd" />
                                                 </svg>
-
                                                 Edit User
                                             </button>
                                         </form>
@@ -463,4 +477,18 @@
             -moz-appearance: textfield;
         }
     </style>
+@endsection
+
+@section('ExtraJS')
+@section('ExtraJS')
+    <script>
+        function updateFileName(input) {
+            const fileName = input.files.length > 0 ? input.files[0].name : "Pilih file";
+            document.getElementById("file-name").innerText = fileName;
+        }
+        function updateFileNameEdit(input, id) {
+            const fileName = input.files.length > 0 ? input.files[0].name : "Pilih file";
+            document.getElementById("file-name-" + id).innerText = fileName;
+        }
+    </script>
 @endsection

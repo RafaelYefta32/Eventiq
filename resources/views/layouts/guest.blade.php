@@ -34,7 +34,7 @@
                 icon: 'success',
                 title: '{{ session('success') }}',
                 showConfirmButton: false,
-                timer: 3000,
+                timer: 2000,
                 timerProgressBar: true,
             });
         </script>
@@ -47,7 +47,7 @@
                 icon: 'error',
                 title: '{{ $errors->first() }}',
                 showConfirmButton: false,
-                timer: 3000,
+                timer: 2000,
                 timerProgressBar: true,
                 showClass: {
                     popup: 'animate__animated animate__fadeInDown'

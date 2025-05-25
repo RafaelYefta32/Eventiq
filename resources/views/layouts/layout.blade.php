@@ -230,7 +230,7 @@
                         id="user-menu-button" aria-expanded="false" data-dropdown-toggle="dropdown">
                         <span class="sr-only">Open user menu</span>
                         <img class="w-8 h-8 rounded-full"
-                            src="https://flowbite.s3.amazonaws.com/blocks/marketing-ui/avatars/michael-gough.png"
+                            src="{{ asset('/storage/profilePicture/' . $jwt_user['profile_picture']) }}"
                             alt="user photo" />
                     </button>
                     <!-- Dropdown menu -->
@@ -587,6 +587,7 @@
     </div>
 
     @yield('ExtraJS')
+    
     <script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @if (session('success'))
@@ -597,7 +598,7 @@
                 icon: 'success',
                 title: '{{ session('success') }}',
                 showConfirmButton: false,
-                timer: 3000,
+                timer: 2000,
                 timerProgressBar: true,
             });
         </script>
@@ -610,7 +611,7 @@
                 icon: 'error',
                 title: '{{ $errors->first() }}',
                 showConfirmButton: false,
-                timer: 3000,
+                timer: 2000,
                 timerProgressBar: true,
                 showClass: {
                     popup: 'animate__animated animate__fadeInDown'

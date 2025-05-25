@@ -11,30 +11,62 @@
         <div class="bg-white rounded-lg shadow-lg overflow-hidden md:flex">
             <!-- Poster -->
             <div class="md:w-1/3">
-                <img src="{{ asset('img/fly-evnt.jpg') }}" alt="Poster Event" class="w-full h-full object-cover">
+                <img src="{{ asset('/storage/poster/'.$events['poster']) }}" alt="Poster Event" class="w-full h-full object-cover">
             </div>
 
             <!-- Informasi Event -->
             <div class="p-6 md:w-2/3">
-                <h2 class="text-2xl font-semibold text-gray-800 mb-2"><strong>Tech Future 2025</strong>: Inovasi Digital untuk Masa Depan</h2>
+                <h2 class="text-3xl font-semibold text-gray-800 mb-2">{{ $events['title'] }}</h2>
                 <p class="text-gray-700 text-justify" id="short-desc">
-                    Selamat datang di Tech Future 2025, sebuah seminar inspiratif yang menghadirkan para pakar teknologi, startup inovatif, dan pemimpin industri untuk berbagi wawasan seputar perkembangan dunia digital. Di era 
+                    {{ Str::limit(strip_tags($events['deskripsi']), 150, '') }}
                     <span id="dots">...</span>
-                    <span id="more" class="hidden">
-                        transformasi teknologi yang terus berkembang pesat, seminar ini menjadi wadah bagi mahasiswa, profesional, dan pelaku industri untuk memperluas pengetahuan, membangun koneksi, serta menggali peluang di bidang teknologi.<br>
-                        Dengan mengusung tema "Inovasi Digital untuk Masa Depan", seminar ini akan membahas tren teknologi terkini mulai dari kecerdasan buatan (AI), Internet of Things (IoT), pengembangan software, hingga keamanan siber dan teknologi ramah lingkungan. Peserta juga berkesempatan mengikuti sesi diskusi interaktif, workshop singkat, dan networking session yang mempertemukan berbagai komunitas teknologi dari seluruh Indonesia.
-                    </span>
+                    <span id="more"
+                        class="hidden whitespace-pre-line">{{ mb_substr(strip_tags($events['deskripsi']), 150) }}</span>
                 </p>
                 <button onclick="toggleReadMore()" id="readMoreBtn" class="mt-2 text-blue-600 hover:underline">Tampilkan
                     Lebih Banyak</button>
 
-                <ul class="mb-4 space-y-1 text-sm text-gray-700">
-                    <li><strong>Tanggal:</strong> 21 Juni 2025</li>
+                {{-- <ul class="mb-4 space-y-1 text-sm text-gray-700">
+                    <li><strong>Tanggal:</strong> 21 Juni 2025 - 24 Juni 2025</li>
                     <li><strong>Waktu:</strong> 08.00 - 17.00 WIB</li>
+                    <li><strong>Waktu Pendaftaran:</strong> 08.00 - 17.00 WIB</li>
                     <li><strong>Lokasi:</strong> Aula Utama Universitas ABC</li>
                     <li><strong>Narasumber:</strong> Dr. Andi Rahman, Ir. Sinta Dewi</li>
                     <li><strong>Biaya Registrasi:</strong> Rp50.000</li>
                     <li><strong>Kuota Maksimal:</strong> 200 Peserta</li>
+                </ul> --}}
+                @php
+                    use Carbon\Carbon;
+
+                    $tanggalMulai = Carbon::parse($events['tanggal_mulai']);
+                    $tanggalSelesai = Carbon::parse($events['tanggal_selesai']);
+                    $pendaftaranMulai = Carbon::parse($events['mulai_pendaftaran']);
+                    $pendaftaranSelesai = Carbon::parse($events['batas_pendaftaran']);
+                @endphp
+
+                <ul class="mb-4 space-y-1 text-sm text-gray-700">
+                    <li>
+                        <strong>Tanggal:</strong>
+                        {{ $tanggalMulai->translatedFormat('d F Y, H.i') }} WIB -
+                        {{ $tanggalSelesai->translatedFormat('d F Y, H.i') }} WIB
+                    </li>
+                    <li>
+                        <strong>Waktu Pendaftaran:</strong>
+                        {{ $pendaftaranMulai->translatedFormat('d F Y, H.i') }} WIB -
+                        {{ $pendaftaranSelesai->translatedFormat('d F Y, H.i') }} WIB
+                    </li>
+                    <li>
+                        <strong>Lokasi:</strong> {{ $events['lokasi'] }}
+                    </li>
+                    <li>
+                        <strong>Narasumber:</strong> {{ $events['speaker'] }}
+                    </li>
+                    <li>
+                        <strong>Biaya Registrasi:</strong> Rp{{ number_format($events['biaya'], 0, ',', '.') }}
+                    </li>
+                    <li>
+                        <strong>Kuota Maksimal:</strong> {{ $events['maks_peserta'] }} Peserta
+                    </li>
                 </ul>
 
                 <!-- Aksi -->
@@ -48,6 +80,42 @@
                 </div>
             </div>
         </div>
+
+        <div class="mt-6">
+            <h2 class="text-lg font-semibold mb-2">Daftar Sesi</h2>
+
+            @if (count($events['details']) > 0)
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    @foreach ($events['details'] as $session)
+                        <div class="border rounded-lg p-4 shadow-sm bg-white">
+                            <h3 class="text-md font-semibold text-gray-800 mb-1">{{ $session['title'] }}</h3>
+                            <p class="text-sm text-gray-600 mb-1">
+                                <strong>Waktu:</strong>
+                                {{ \Carbon\Carbon::parse($session['waktu_mulai'])->translatedFormat('d F Y, H.i') }} WIB -
+                                {{ \Carbon\Carbon::parse($session['waktu_selesai'])->translatedFormat('d F Y, H.i') }} WIB
+                            </p>
+                            <p class="text-sm text-gray-600 mb-1">
+                                <strong>Speaker:</strong> {{ $session['speaker'] }}
+                            </p>
+                            <p class="text-sm text-gray-600 mb-1">
+                                <strong>Lokasi:</strong> {{ $session['lokasi'] }}
+                            </p>
+                            <p class="text-sm text-gray-600">
+                                <strong>Deskripsi:</strong> {{ $session['deskripsi'] }}
+                            </p>
+
+                            <p class="text-sm text-gray-600">
+                                <strong>Registrasi Khusus:</strong>
+                                {{ $session['require_regist'] ? 'Ya' : 'Tidak' }}
+                            </p>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <p class="text-sm text-gray-500">Belum ada sesi yang ditambahkan untuk acara ini.</p>
+            @endif
+        </div>
+
 
         <!-- Daftar Peserta -->
         <div class="mt-10 bg-white rounded-lg shadow p-6">

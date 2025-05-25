@@ -54,7 +54,7 @@
                                 <option value=1>Admin</option>
                             </select>
                         </form>
-                        <a href="{{ route('panitia-event-add') }}">  
+                        <a href="{{ route('panitia-event-add') }}">
                             <button id="defaultModalButton" data-modal-target="createModal" data-modal-toggle="createModal"
                                 class="flex items-center justify-center text-white bg-blue-700 hover:bg-blue-600 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 py-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800"
                                 type="button">
@@ -77,92 +77,57 @@
                     {{-- <h2 class="text-2xl font-bold tracking-tight text-gray-900">Customers also purchased</h2> --}}
                     <div class="mt-6 flex justify-center">
                         <div class="grid grid-cols-1 gap-x-6 gap-y-10 pt-2 sm:grid-cols-1 lg:grid-cols-2 xl:gap-x-8">
-                            {{-- Card --}}
-                            <div
-                                class="max-w-sm bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
-                                <a href="#">
-                                    <img class="w-full h-48 sm:h-56 md:h-60 lg:h-64 xl:h-72 object-cover rounded-t-lg"
-                                        src="{{ asset('img/fly-evnt.jpg') }}" alt="" />
-                                </a>
-                                <div class="p-5">
+                            {{-- {{ dd($events) }} --}}
+                            @foreach ($events as $event)
+                                {{-- Card --}}
+                                <div
+                                    class="max-w-sm bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
                                     <a href="#">
-                                        <h5 class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-                                            Noteworthy technology acquisitions 2021</h5>
+                                        <img class="w-full h-48 sm:h-56 md:h-60 lg:h-64 xl:h-72 object-cover rounded-t-lg"
+                                            src="{{ asset('/storage/poster/'.$event['poster']) }}" alt="" />
                                     </a>
-                                    <p class="mb-3 font-normal text-gray-700 dark:text-gray-400">Here are the biggest
-                                        enterprise
-                                        technology acquisitions of 2021 so far, in reverse chronological order.</p>
-                                    <div class="flex justify-between gap-10">
-                                        <a href="{{ route('panitia-event-edit') }}"
-                                            class="inline-flex items-center px-6 py-3 text-sm font-medium text-center text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-                                            <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
-                                                width="24" height="24" fill="none" viewBox="0 0 24 24">
-                                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                                                    stroke-width="2"
-                                                    d="m14.304 4.844 2.852 2.852M7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4.5m2.409-9.91a2.017 2.017 0 0 1 0 2.853l-6.844 6.844L8 14l.713-3.565 6.844-6.844a2.015 2.015 0 0 1 2.852 0Z" />
-                                            </svg>
-                                            Edit
+                                    <div class="p-5">
+                                        <a href="#">
+                                            <h5
+                                                class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+                                                {{$event['title']}}</h5>
                                         </a>
-                                        <a href="{{ route('panitia-event-detail') }}"
-                                            class="inline-flex items-center px-6 py-3 text-sm font-medium text-center text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-                                            Detail
-                                            <svg class="rtl:rotate-180 w-3.5 h-3.5 ms-2" aria-hidden="true"
-                                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
-                                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                                                    stroke-width="2" d="M1 5h12m0 0L9 1m4 4L9 9" />
-                                            </svg>
-                                        </a>
+                                        <p class="mb-3 font-normal text-gray-700 dark:text-gray-400" style="width: 340px;">
+                                            {{ \Illuminate\Support\Str::limit($event['deskripsi'], 100, '...') }}
+                                        </p>
+                                        <div class="flex justify-between gap-10">
+                                            <a href="{{ route('panitia-event-edit') }}"
+                                                class="inline-flex items-center px-6 py-3 text-sm font-medium text-center text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                                                <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
+                                                    width="24" height="24" fill="none" viewBox="0 0 24 24">
+                                                    <path stroke="currentColor" stroke-linecap="round"
+                                                        stroke-linejoin="round" stroke-width="2"
+                                                        d="m14.304 4.844 2.852 2.852M7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4.5m2.409-9.91a2.017 2.017 0 0 1 0 2.853l-6.844 6.844L8 14l.713-3.565 6.844-6.844a2.015 2.015 0 0 1 2.852 0Z" />
+                                                </svg>
+                                                Edit
+                                            </a>
+                                            <a href="{{ route('panitia-event-detail', ['id' => $event['_id']]) }}"
+                                                class="inline-flex items-center px-6 py-3 text-sm font-medium text-center text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                                                Detail
+                                                <svg class="rtl:rotate-180 w-3.5 h-3.5 ms-2" aria-hidden="true"
+                                                    xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
+                                                    <path stroke="currentColor" stroke-linecap="round"
+                                                        stroke-linejoin="round" stroke-width="2"
+                                                        d="M1 5h12m0 0L9 1m4 4L9 9" />
+                                                </svg>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                            {{-- Card --}}
-                            <div
-                                class="max-w-sm bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
-                                <a href="#">
-                                    <img class="w-full h-48 sm:h-56 md:h-60 lg:h-64 xl:h-72 object-cover rounded-t-lg"
-                                        src="{{ asset('img/fly-evnt.jpg') }}" alt="" />
-                                </a>
-                                <div class="p-5">
-                                    <a href="#">
-                                        <h5 class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-                                            Noteworthy technology acquisitions 2021</h5>
-                                    </a>
-                                    <p class="mb-3 font-normal text-gray-700 dark:text-gray-400">Here are the biggest
-                                        enterprise
-                                        technology acquisitions of 2021 so far, in reverse chronological order.</p>
-                                    <div class="flex justify-between gap-10">
-                                        <a href="{{ route('panitia-event-edit') }}"
-                                            class="inline-flex items-center px-6 py-3 text-sm font-medium text-center text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-                                            <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
-                                                width="24" height="24" fill="none" viewBox="0 0 24 24">
-                                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                                                    stroke-width="2"
-                                                    d="m14.304 4.844 2.852 2.852M7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4.5m2.409-9.91a2.017 2.017 0 0 1 0 2.853l-6.844 6.844L8 14l.713-3.565 6.844-6.844a2.015 2.015 0 0 1 2.852 0Z" />
-                                            </svg>
-                                            Edit
-                                        </a>
-                                        <a href="{{ route('panitia-event-detail') }}"
-                                            class="inline-flex items-center px-6 py-3 text-sm font-medium text-center text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-                                            Detail
-                                            <svg class="rtl:rotate-180 w-3.5 h-3.5 ms-2" aria-hidden="true"
-                                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
-                                                <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
-                                                    stroke-width="2" d="M1 5h12m0 0L9 1m4 4L9 9" />
-                                            </svg>
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                            
-
+                            @endforeach
 
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        
-        {{-- {{ $users->links() }} --}}
+
+        {{ $events->links() }}
         </div>
 
     </section>

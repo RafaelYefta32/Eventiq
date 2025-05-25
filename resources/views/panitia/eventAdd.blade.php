@@ -6,54 +6,87 @@
         <div class="mb-6">
             <a href="{{ route('panitia-event') }}" class="text-blue-600 hover:underline">&larr; Kembali ke Daftar Event</a>
         </div>
-        
+
         <!-- Add Event Form -->
         <div class="bg-white rounded-lg shadow p-6 max-w-3xl mx-auto">
             <h2 class="text-2xl font-bold mb-4">Tambah Event Baru</h2>
-            <form class="space-y-4">
+            <form class="space-y-4" action="{{ route('panitia-event-add') }}" enctype="multipart/form-data" method="POST">
+                @csrf
                 <div>
-                    <label class="block mb-1 font-medium">Nama Event</label>
-                    <input type="text" class="w-full border rounded px-3 py-2" placeholder="Masukkan nama event">
+                    <label for="title" class="block mb-1 font-medium">Judul Event</label>
+                    <input type="text" id="title" name="title" class="w-full border rounded px-3 py-2" required
+                        placeholder="Masukkan judul event" value="{{ old('title') }}">
                 </div>
-    
+
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block mb-1 font-medium">Tanggal</label>
-                        <input type="date" class="w-full border rounded px-3 py-2">
+                        <label for="tanggal_mulai" class="block mb-1 font-medium">Tanggal Mulai</label>
+                        <input type="datetime-local" id="tanggal_mulai" name="tanggal_mulai" required
+                            class="w-full border rounded px-3 py-2" value="{{ old('tanggal_mulai') }}">
                     </div>
                     <div>
-                        <label class="block mb-1 font-medium">Waktu</label>
-                        <input type="text" class="w-full border rounded px-3 py-2" placeholder="08.00 - 17.00 WIB">
+                        <label for="tanggal_selesai" class="block mb-1 font-medium">Tanggal Selesai</label>
+                        <input type="datetime-local" id="tanggal_selesai" name="tanggal_selesai" required
+                            class="w-full border rounded px-3 py-2" value="{{ old('tanggal_selesai') }}">
                     </div>
                 </div>
-    
-                <div>
-                    <label class="block mb-1 font-medium">Lokasi</label>
-                    <input type="text" class="w-full border rounded px-3 py-2" placeholder="Contoh: Aula Universitas XYZ">
-                </div>
-    
-                <div>
-                    <label class="block mb-1 font-medium">Narasumber</label>
-                    <input type="text" class="w-full border rounded px-3 py-2"
-                        placeholder="Contoh: Dr. John Doe, Ir. Jane Doe">
-                </div>
-    
+
                 <div class="grid grid-cols-2 gap-4">
                     <div>
-                        <label class="block mb-1 font-medium">Biaya Registrasi</label>
-                        <input type="number" class="w-full border rounded px-3 py-2" placeholder="Contoh: 50000">
+                        <label for="mulai_pendaftaran" class="block mb-1 font-medium">Mulai Pendaftaran</label>
+                        <input type="datetime-local" id="mulai_pendaftaran" name="mulai_pendaftaran" required
+                            class="w-full border rounded px-3 py-2" value="{{ old('mulai_pendaftaran') }}">
                     </div>
                     <div>
-                        <label class="block mb-1 font-medium">Kuota Maksimal</label>
-                        <input type="number" class="w-full border rounded px-3 py-2" placeholder="Contoh: 200">
+                        <label for="batas_pendaftaran" class="block mb-1 font-medium">Batas Pendaftaran</label>
+                        <input type="datetime-local" id="batas_pendaftaran" name="batas_pendaftaran" required
+                            class="w-full border rounded px-3 py-2" value="{{ old('batas_pendaftaran') }}">
                     </div>
                 </div>
-    
+
                 <div>
-                    <label class="block mb-1 font-medium">Deskripsi Event</label>
-                    <textarea class="w-full border rounded px-3 py-2" rows="4" placeholder="Tuliskan deskripsi singkat event..."></textarea>
+                    <label for="lokasi" class="block mb-1 font-medium">Lokasi</label>
+                    <input type="text" class="w-full border rounded px-3 py-2" id="lokasi" name="lokasi" required
+                        placeholder="Contoh: Aula Universitas XYZ" value="{{ old('lokasi') }}">
                 </div>
-    
+
+                <div>
+                    <label for="speaker" class="block mb-1 font-medium">Speaker</label>
+                    <input type="text" class="w-full border rounded px-3 py-2" id="speaker" name="speaker" required
+                        placeholder="Contoh: Dr. John Doe, Ir. Jane Doe" value="{{ old('speaker') }}">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="biaya" class="block mb-1 font-medium">Biaya Registrasi</label>
+                        <input type="number" class="w-full border rounded px-3 py-2" id="biaya" name="biaya" required
+                            placeholder="Contoh: 50000" value="{{ old('biaya') }}">
+                    </div>
+                    <div>
+                        <label for="kuota" class="block mb-1 font-medium">Kuota Maksimal</label>
+                        <input type="number" class="w-full border rounded px-3 py-2" id="kuota" name="kuota" required
+                            placeholder="Contoh: 200" value="{{ old('kuota') }}">
+                    </div>
+                    <div hidden>
+                        <label for="id_panitia" class="block mb-1 font-medium">Kuota Maksimal</label>
+                        <input type="text" class="w-full border rounded px-3 py-2" id="id_panitia" name="id_panitia" value="{{ old('id_panitia', $jwt_user['_id']) }}" required placeholder="Contoh: 200">
+                    </div>
+                    <div hidden>
+                        <label for="status" class="block mb-1 font-medium">Status</label>
+                        <input type="text" class="w-full border rounded px-3 py-2" id="status" name="status" value="{{ old('status', 'draft') }}" required
+                            placeholder="Contoh: 200">
+                    </div>
+                    <div hidden>
+                        <label for="today" class="block mb-1 font-medium">today</label>
+                        <input type="datetime-local" class="w-full border rounded px-3 py-2" id="today" name="today" value="{{ old('today', date('Y-m-d\TH:i')) }}" required placeholder="Contoh: 200">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="deskripsi" class="block mb-1 font-medium">Deskripsi Event</label>
+                    <textarea class="w-full border rounded px-3 py-2" id="deskripsi" name="deskripsi" rows="4" placeholder="Tuliskan deskripsi singkat event..." required>{{ old('deskripsi') }}</textarea>
+                </div>
+
                 <div>
                     <label class="block mb-1 font-medium">Poster Event</label>
                     <label for="poster"
@@ -64,10 +97,59 @@
                                 d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V7.414a2 2 0 00-.586-1.414l-3.414-3.414A2 2 0 0012.586 2H4zm6 10a2 2 0 110-4 2 2 0 010 4z" />
                         </svg>
                         <span id="file-name">Pilih file</span>
-                        <input id="poster" type="file" class="hidden" onchange="updateFileName(this)">
+                        <input id="poster" name="poster" type="file" class="hidden" onchange="updateFileName(this)" accept=".png, .jpg, .jpeg">
                     </label>
                 </div>
-    
+
+                <!-- Sessions -->
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="block text-lg font-medium">Sesi Event</label>
+                        <button type="button" onclick="addSession()"
+                            class="px-3 py-1 bg-green-600 text-white text-sm rounded hover:bg-green-700">+ Tambah
+                            Sesi</button>
+                    </div>
+                    <div id="sessions">
+                        @if(old('sessions'))
+                            @foreach(old('sessions') as $i => $session)
+                                <div class="border p-4 rounded-lg mb-4 bg-gray-50 relative">
+                                    <button type="button" class="absolute top-2 right-2 text-red-500 hover:text-red-700" onclick="this.parentElement.remove()">✕</button>
+                                    <div class="mb-2">
+                                        <label class="block text-sm font-medium">Judul Sesi</label>
+                                        <input type="text" name="sessions[{{ $i }}][title]" class="w-full border rounded px-3 py-2" value="{{ $session['title'] ?? '' }}">
+                                    </div>
+                                    <div class="grid grid-cols-2 gap-4 mb-2">
+                                        <div>
+                                            <label class="block text-sm font-medium">Waktu Mulai</label>
+                                            <input type="datetime-local" name="sessions[{{ $i }}][waktu_mulai]" class="w-full border rounded px-3 py-2" value="{{ $session['waktu_mulai'] ?? '' }}">
+                                        </div>
+                                        <div>
+                                            <label class="block text-sm font-medium">Waktu Selesai</label>
+                                            <input type="datetime-local" name="sessions[{{ $i }}][waktu_selesai]" class="w-full border rounded px-3 py-2" value="{{ $session['waktu_selesai'] ?? '' }}">
+                                        </div>
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="block text-sm font-medium">Lokasi</label>
+                                        <input type="text" name="sessions[{{ $i }}][lokasi]" class="w-full border rounded px-3 py-2" value="{{ $session['lokasi'] ?? '' }}">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="block text-sm font-medium">Pembicara</label>
+                                        <input type="text" name="sessions[{{ $i }}][speaker]" class="w-full border rounded px-3 py-2" value="{{ $session['speaker'] ?? '' }}">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="block text-sm font-medium">Deskripsi</label>
+                                        <textarea name="sessions[{{ $i }}][deskripsi]" class="w-full border rounded px-3 py-2">{{ $session['deskripsi'] ?? '' }}</textarea>
+                                    </div>
+                                    <div class="flex items-center">
+                                        <input type="checkbox" name="sessions[{{ $i }}][require_regist]" id="require_{{ $i }}" class="mr-2" {{ isset($session['require_regist']) ? 'checked' : '' }}>
+                                        <label for="require_{{ $i }}" class="text-sm">Perlu Registrasi</label>
+                                    </div>
+                                </div>
+                            @endforeach
+                        @endif
+                    </div>
+                </div>
+
                 <div class="flex justify-end gap-4">
                     <a href="/event" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">Batal</a>
                     <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Tambah
@@ -76,7 +158,6 @@
             </form>
         </div>
     </div>
-
 @endsection
 
 @section('ExtraJS')
@@ -84,6 +165,49 @@
         function updateFileName(input) {
             const fileName = input.files.length > 0 ? input.files[0].name : "Pilih file";
             document.getElementById("file-name").innerText = fileName;
+        }
+
+        function addSession() {
+            const container = document.getElementById('sessions');
+            const sessionIndex = container.children.length;
+
+            const sessionHTML = `
+        <div class="border p-4 rounded-lg mb-4 bg-gray-50 relative">
+          <button type="button" class="absolute top-2 right-2 text-red-500 hover:text-red-700" onclick="this.parentElement.remove()">✕</button>
+          <div class="mb-2">
+            <label class="block text-sm font-medium">Judul Sesi</label>
+            <input type="text" name="sessions[${sessionIndex}][title]" class="w-full border rounded px-3 py-2">
+          </div>
+          <div class="grid grid-cols-2 gap-4 mb-2">
+            <div>
+              <label class="block text-sm font-medium">Waktu Mulai</label>
+              <input type="datetime-local" name="sessions[${sessionIndex}][waktu_mulai]" class="w-full border rounded px-3 py-2">
+            </div>
+            <div>
+              <label class="block text-sm font-medium">Waktu Selesai</label>
+              <input type="datetime-local" name="sessions[${sessionIndex}][waktu_selesai]" class="w-full border rounded px-3 py-2">
+            </div>
+          </div>
+          <div class="mb-2">
+            <label class="block text-sm font-medium">Lokasi</label>
+            <input type="text" name="sessions[${sessionIndex}][lokasi]" class="w-full border rounded px-3 py-2">
+          </div>
+          <div class="mb-2">
+            <label class="block text-sm font-medium">Pembicara</label>
+            <input type="text" name="sessions[${sessionIndex}][speaker]" class="w-full border rounded px-3 py-2">
+          </div>
+          <div class="mb-2">
+            <label class="block text-sm font-medium">Deskripsi</label>
+            <textarea name="sessions[${sessionIndex}][deskripsi]" class="w-full border rounded px-3 py-2"></textarea>
+          </div>
+          <div class="flex items-center">
+            <input type="checkbox" name="sessions[${sessionIndex}][require_regist]" id="require_${sessionIndex}" class="mr-2">
+            <label for="require_${sessionIndex}" class="text-sm">Perlu Registrasi</label>
+          </div>
+        </div>
+      `;
+
+            container.insertAdjacentHTML('beforeend', sessionHTML);
         }
     </script>
 @endsection

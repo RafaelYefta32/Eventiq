@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\EventController;
 
 
 Route::get('/', function () {
@@ -74,17 +75,15 @@ Route::middleware('auth')->group(function(){
             return view('panitia.profile');
         })->name('panitia-profile');
 
-        Route::get('/panitia/event', function(){
-            return view('panitia.event');
-        })->name('panitia-event');
+        Route::get('/panitia/event', [EventController::class, 'index'])->name('panitia-event');
 
-        Route::get('/panitia/eventDetail', function(){
-            return view('panitia.eventDetail');
-        })->name('panitia-event-detail');
+        Route::get('/panitia/eventDetail/{id}', [EventController::class, 'indexDetail'])->name('panitia-event-detail');
 
         Route::get('/panitia/eventAdd', function(){
             return view('panitia.eventAdd');
         })->name('panitia-event-add');
+
+        Route::post('/panitia/eventAdd', [EventController::class, 'store'])->name('panitia-event-add');
 
         Route::get('/panitia/eventEdit', function(){
             return view('panitia.eventEdit');

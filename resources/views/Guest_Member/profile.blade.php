@@ -7,16 +7,16 @@
 
             <!-- Foto Profil -->
             <div class="flex items-center mb-6">
-                <img src="https://via.placeholder.com/100" alt="Foto Profil"
-                    class="w-24 h-24 rounded-full mr-4 border-2 border-indigo-500">
+                <img src="{{ asset('/storage/profilePicture/' . $jwt_user['profile_picture']) }}" alt="Foto Profil"
+                    class="w-24 h-24 rounded-full mr-4">
                 <div>
                     <h3 class="text-xl font-semibold">{{ $jwt_user['name'] }}</h3>
                     <p class="text-gray-500">{{ $jwt_user['email'] }}</p>
                 </div>
             </div>
-           
+
             <!-- Form Edit Profil -->
-            <form class="space-y-4" method="POST" action="{{ route('profile-user-update', $jwt_user['_id']) }}">
+            <form class="space-y-4" method="POST" action="{{ route('profile-user-update', $jwt_user['_id']) }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 <div>
@@ -36,7 +36,7 @@
                     <input type="number" value="{{ $jwt_user['phone_number'] }}" id="phone_number" name="phone_number"
                         class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" />
                 </div>
-                
+
                 <div hidden>
                     <label for="role" class="block text-sm font-medium text-gray-700">Role</label>
                     <input type="text" value="{{ $jwt_user['role'] }}" id="role" name="role"
@@ -62,9 +62,24 @@
                         class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" />
                 </div>
 
+                <div>
+                    <label class="block mb-1 font-medium">Profile Picture</label>
+                    <label for="profile_picture"
+                        class="flex items-center gap-3 px-4 py-2 bg-white border border-gray-300 rounded cursor-pointer hover:bg-gray-50 w-full">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600" viewBox="0 0 20 20"
+                            fill="currentColor">
+                            <path
+                                d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V7.414a2 2 0 00-.586-1.414l-3.414-3.414A2 2 0 0012.586 2H4zm6 10a2 2 0 110-4 2 2 0 010 4z" />
+                        </svg>
+                        <span id="file-name">Pilih file</span>
+                        <input id="profile_picture" name="profile_picture" type="file" class="hidden" onchange="updateFileName(this)" accept=".png, .jpg, .jpeg">
+                    </label>
+                </div>
+
                 <div class="flex justify-end">
                     <button type="submit"
-                        class="bg-indigo-600 text-white px-5 py-2 rounded-md hover:bg-indigo-700 transition">Simpan Perubahan</button>
+                        class="bg-indigo-600 text-white px-5 py-2 rounded-md hover:bg-indigo-700 transition">Simpan
+                        Perubahan</button>
                 </div>
             </form>
         </div>
@@ -85,4 +100,13 @@
             -moz-appearance: textfield;
         }
     </style>
+@endsection
+
+@section('ExtraJS')
+    <script>
+        function updateFileName(input) {
+            const fileName = input.files.length > 0 ? input.files[0].name : "Pilih file";
+            document.getElementById("file-name").innerText = fileName;
+        }
+    </script>
 @endsection

@@ -13,7 +13,7 @@ const login = async (req, res) => {
         })
 
         if (!user) {
-            return res.status(404).json({ message: 'Invalid Email' });
+            return res.status(404).json({ message: 'User Not Found.' });
         }
 
         const isMatch = await bcrypt.compare(password, user.password);
