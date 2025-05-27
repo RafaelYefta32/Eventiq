@@ -71,7 +71,7 @@
 
                 <!-- Aksi -->
                 <div class="flex flex-wrap gap-3">
-                    <a href="{{ route('panitia-event-edit') }}">
+                    <a href="{{ route('panitia-event-edit', ['id' => $events['_id']]) }}">
                         <button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Edit Event</button>
                     </a>
                     <button class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">Upload

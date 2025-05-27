@@ -6,25 +6,9 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\EventController;
 
 
-Route::get('/', function () {
-    $user = session('jwt_user');
+Route::get('/', [EventController::class, 'index'])->name('home');
 
-    if ($user && $user['role'] !== 'Member') {
-        return redirect()->back(); // atau halaman lain
-    }
-
-    return view('Guest_Member.home');
-})->name('home');
-
-Route::get('/event-detail', function () {
-    $user = session('jwt_user');
-
-    if ($user && $user['role'] !== 'Member') {
-        return redirect()->back(); // atau halaman lain
-    }
-
-    return view('Guest_Member.eventDetail');
-})->name('event-detail');
+Route::get('/event-detail/{id}', [EventController::class, 'indexDetail'])->name('event-detail');
 
 
 Route::middleware('auth')->group(function(){
@@ -85,9 +69,12 @@ Route::middleware('auth')->group(function(){
 
         Route::post('/panitia/eventAdd', [EventController::class, 'store'])->name('panitia-event-add');
 
-        Route::get('/panitia/eventEdit', function(){
-            return view('panitia.eventEdit');
-        })->name('panitia-event-edit');
+        Route::get('/panitia/eventEdit/{id}', [EventController::class, 'edit'])->name('panitia-event-edit');
+
+        Route::put('/panitia/eventEdit/{id}', [EventController::class, 'update'])->name('panitia-event-edit');
+
+        Route::delete('/panitia/eventDelete/{idDetail}', [EventController::class, 'destroy'])->name('panitia-event-delete');
+
         
     });
 

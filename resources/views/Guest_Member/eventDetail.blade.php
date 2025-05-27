@@ -4,47 +4,64 @@
     <!-- Event Detail -->
     <div class="max-w-6xl mx-auto px-6 py-10 grid md:grid-cols-3 gap-6 mt-10">
         <div class="md:col-span-2">
-            <div class="w-full aspect-[3/2]">
-
-                <img src="{{ asset('img/fly-evnt.jpg') }}" class="rounded-lg w-full h-full object-cover" />
+            <div class="w-full aspect-[3/2] shadow-lg shadow-gray-500 rounded-lg overflow-hidden">
+                <img src="{{ asset('/storage/poster/' . $events['poster']) }}"
+                    class="rounded-lg w-full h-full object-cover" />
             </div>
 
             <section class="mt-6">
-                <h2 class="text-2xl font-bold mb-4">Deskripsi</h2>
-                <p class="text-gray-700" id="short-desc">
-                    <strong>Teladan Charity Run</strong> by Teladan Manunggal Bhakti 2025 SMA N 1 Yogyakarta is here!
-                    🎉<br><br>
-                    Join us for <strong>Teladan Charity Run</strong>, an exciting 5K and 10K event run. Selain menyehatkan
-                    fisik, <strong>Teladan Charity Run</strong> juga bertujuan untuk mendukung <strong>kegiatan
-                        amal</strong> karena sebagian
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">{{ $events['title'] }}</h2>
+                <h2 class="text-xl font-semibold text-gray-600 mb-2">Deskripsi Event</h2>
+                <p class="text-gray-700 text-justify" id="short-desc">
+                    {{ Str::limit(strip_tags($events['deskripsi']), 150, '') }}
                     <span id="dots">...</span>
-                    <span id="more" class="hidden">
-                        dari hasil event ini akan disumbangkan untuk kegiatan sosial. Ayo daftarkan dirimu dan rasakan
-                        semangat kebersamaan sambil berolahraga! 🏃‍♂️💪
-                    </span>
+                    <span id="more"
+                        class="hidden whitespace-pre-line">{{ mb_substr(strip_tags($events['deskripsi']), 150) }}</span>
                 </p>
                 <button onclick="toggleReadMore()" id="readMoreBtn" class="mt-2 text-blue-600 hover:underline">Tampilkan
                     Lebih Banyak</button>
             </section>
         </div>
 
+        @php
+            use Carbon\Carbon;
+
+            $tanggalMulai = Carbon::parse($events['tanggal_mulai']);
+            $tanggalSelesai = Carbon::parse($events['tanggal_selesai']);
+            $pendaftaranMulai = Carbon::parse($events['mulai_pendaftaran']);
+            $pendaftaranSelesai = Carbon::parse($events['batas_pendaftaran']);
+        @endphp
         <!-- Sticky Info Sidebar -->
         <div class="space-y-4 md:sticky md:top-20 h-fit">
             <div class="bg-white rounded-lg shadow p-4">
-                <h3 class="font-bold text-lg">Teladan Charity Run</h3>
-                <p class="text-sm text-gray-600 mt-1"><i class="far fa-calendar-alt mr-1"></i>15 Juni 2025</p>
-                <p class="text-sm text-gray-600"><i class="far fa-clock mr-1"></i>04:10 WIB</p>
-                <p class="text-sm text-gray-600 mb-1"><i class="fas fa-map-marker-alt mr-1"></i>Loman Park Hotel Yogyakarta
+                <h3 class="font-bold text-2xl">{{ $events['title'] }}</h3>
+                <p class="text-sm text-gray-600 mt-1"><i
+                        class="far fa-calendar-alt mr-1"></i>{{ $tanggalMulai->translatedFormat('d F Y, H.i') }} WIB -
+                    {{ $tanggalSelesai->translatedFormat('d F Y, H.i') }} WIB
                 </p>
-                <a href="#" class="text-sm text-blue-600">Petunjuk Arah</a>
+
+                <p class="text-sm text-gray-600 mb-1"><i class="fas fa-map-marker-alt mr-1"></i>{{ $events['lokasi'] }}
+                </p>
+
+                <p class="text-sm text-gray-600 mb-1"><i class="fas fa-microphone mr-1"></i>{{ $events['speaker'] }}
+                </p>
+
+                <p class="text-sm text-gray-600 mb-1"><i class="fas fa-users mr-1"></i>{{ $events['maks_peserta'] }} Maks
+                    Peserta
+                </p>
+
+                <p class="text-sm text-gray-600 mb-1"><i class="fas fa-clock mr-1"></i>Waktu Pendaftaran:
+                    {{ $pendaftaranMulai->translatedFormat('d F Y, H.i') }} WIB -
+                    {{ $pendaftaranSelesai->translatedFormat('d F Y, H.i') }} WIB
+                </p>
                 <hr class="my-2">
-                <p class="text-sm">Dibuat oleh <strong>SMA N 1 Yogyakarta</strong></p>
+                <p class="text-sm">Dibuat oleh <strong>Nama Panitia</strong></p>
             </div>
 
             <div class="bg-white rounded-lg shadow p-4">
                 <div class="flex justify-between font-semibold">
                     <span>Harga</span>
-                    <span>Rp 140.000</span>
+                    <span>Rp{{ number_format($events['biaya'], 0, ',', '.') }}</span>
                 </div>
                 @if (!$jwt_user)
                     <button
@@ -58,7 +75,7 @@
                 @endif
             </div>
 
-            <div class="bg-white rounded-lg shadow p-4">
+            {{-- <div class="bg-white rounded-lg shadow p-4">
                 <h4 class="font-semibold mb-2">Media Sosial</h4>
                 <div class="grid grid-cols-2 gap-2">
                     <button class="border px-2 py-1 rounded flex items-center justify-center gap-2"><i
@@ -68,7 +85,43 @@
                     <button class="border px-2 py-1 rounded flex items-center justify-center gap-2"><i
                             class="fab fa-whatsapp"></i>Whatsapp</button>
                 </div>
-            </div>
+            </div> --}}
+
+            @if (count($events['details']) > 0)
+                <h2 class="text-lg font-semibold mb-2">Daftar Sesi
+                </h2>
+                <div class="rounded-lg  p-4">
+                    <div class="flex flex-col gap-4">
+                        @foreach ($events['details'] as $session)
+                            <div class="border rounded-lg p-4 shadow-sm bg-white">
+                                <h3 class="text-md font-semibold text-gray-800 mb-1">{{ $session['title'] }}</h3>
+                                <p class="text-sm text-gray-600 mb-1">
+                                    <strong>Waktu:</strong>
+                                    {{ \Carbon\Carbon::parse($session['waktu_mulai'])->translatedFormat('d F Y, H.i') }}
+                                    WIB -
+                                    {{ \Carbon\Carbon::parse($session['waktu_selesai'])->translatedFormat('d F Y, H.i') }}
+                                    WIB
+                                </p>
+                                <p class="text-sm text-gray-600 mb-1">
+                                    <strong>Speaker:</strong> {{ $session['speaker'] }}
+                                </p>
+                                <p class="text-sm text-gray-600 mb-1">
+                                    <strong>Lokasi:</strong> {{ $session['lokasi'] }}
+                                </p>
+                                <p class="text-sm text-gray-600">
+                                    <strong>Deskripsi:</strong> {{ $session['deskripsi'] }}
+                                </p>
+                                <p class="text-sm text-gray-600">
+                                    <strong>Registrasi Khusus:</strong>
+                                    {{ $session['require_regist'] ? 'Ya' : 'Tidak' }}
+                                </p>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @else
+                <p class="text-sm text-gray-500">Event Tidak Memiliki Sesi Khusus.</p>
+            @endif
         </div>
 
         <!-- Auth modal -->
@@ -105,9 +158,7 @@
                         <span class="sr-only">Success</span>
                     </div>
                     <p class="mb-4 text-md font-semibold text-gray-700 dark:text-white">Silahkan Login atau Registrasi
-                        Member terlebih
-                        dahulu untuk mendaftar event ini.</p>
-                    </p>
+                        Member terlebih dahulu untuk mendaftar event ini.</p>
                     <a href="{{ route('login') }}">
 
                         <button data-modal-toggle="successModal" type="button"

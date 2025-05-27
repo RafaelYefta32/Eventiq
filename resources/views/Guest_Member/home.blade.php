@@ -11,7 +11,7 @@
         <div class="py-8 px-4 mx-auto max-w-screen-xl text-center lg:py-16 lg:px-12 dark:bg-gray-900/70 rounded-lg">
             <h1
                 class="mb-4 text-4xl font-extrabold tracking-tight leading-none text-white md:text-5xl lg:text-6xl dark:text-gray-100">
-                Welcome to Event Management System</h1>
+                Welcome to <span class="text-blue-300">Eventiq</span></h1>
             <p class="mb-8 text-lg font-normal text-white lg:text-xl sm:px-16 xl:px-48 dark:text-gray-300">
                 Discover and manage a variety of exciting events with ease. Register as a member to create, organize, and
                 join your favorite events.
@@ -80,98 +80,33 @@
             <h2 class="text-3xl font-bold text-gray-800 mb-10 mt-10">Upcoming Event</h2>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- Card 1 -->
-                <div class="bg-white rounded-lg shadow overflow-hidden border">
-                    <a href="{{ route('event-detail') }}">
-                        <img src="{{ asset('img/fly-evnt.jpg') }}" class="w-full aspect-[4/3] object-contain" />
-                        <div class="p-4">
-                            <h3 class="font-bold text-lg mb-1">RHAPSODIE WITH SCRAF 2025</h3>
-                            <p class="text-sm text-gray-600 mb-1">30 Agustus 2025</p>
-                            <p class="text-sm text-gray-500 mb-2">SWASANA BRIN THAMRIN CONVENTION...</p>
-                            <div class="flex justify-between text-sm text-gray-700 font-semibold">
-                                <span>Mulai Dari</span>
-                                <span class="text-black">Rp 60.000</span>
+
+                @foreach ($events as $event)
+                    <!-- Card 1 -->
+                    <div class="bg-white rounded-lg shadow overflow-hidden border">
+                        <a href="{{ route('event-detail',['id' => $event['_id']]) }}">
+                            <img src="{{ asset('/storage/poster/' . $event['poster']) }}"
+                                class="w-full aspect-[4/3] object-contain" />
+                            <div class="p-4">
+                                <h3 class="font-bold text-lg mb-1">{{ $event['title'] }}</h3>
+                                <p class="text-sm text-gray-600 mb-1">
+                                    {{ \Carbon\Carbon::parse($event['tanggal_mulai'])->translatedFormat('d F Y') }}
+                                    -
+                                    {{ \Carbon\Carbon::parse($event['tanggal_selesai'])->translatedFormat('d F Y') }}
+                                </p>
+                                <p class="text-sm text-gray-500 mb-2">
+                                    {{ \Illuminate\Support\Str::limit($event['deskripsi'], 100, '...') }}</p>
+                                <div class="flex justify-between text-sm text-gray-700 font-semibold">
+                                    <span>Harga tiket</span>
+                                    <span class="text-black">Rp{{ number_format($event['biaya'], 0, ',', '.') }}</span>
+                                </div>
                             </div>
-                        </div>
-                    </a>
-                </div>
-                <!-- Card 1 -->
-                <div class="bg-white rounded-lg shadow overflow-hidden border">
-                    <a href="{{ route('event-detail') }}">
-                        <img src="{{ asset('img/fly-evnt.jpg') }}" class="w-full aspect-[4/3] object-contain" />
-                        <div class="p-4">
-                            <h3 class="font-bold text-lg mb-1">RHAPSODIE WITH SCRAF 2025</h3>
-                            <p class="text-sm text-gray-600 mb-1">30 Agustus 2025</p>
-                            <p class="text-sm text-gray-500 mb-2">SWASANA BRIN THAMRIN CONVENTION...</p>
-                            <div class="flex justify-between text-sm text-gray-700 font-semibold">
-                                <span>Mulai Dari</span>
-                                <span class="text-black">Rp 60.000</span>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-                <!-- Card 1 -->
-                <div class="bg-white rounded-lg shadow overflow-hidden border">
-                    <a href="{{ route('event-detail') }}">
-                        <img src="{{ asset('img/fly-evnt.jpg') }}" class="w-full aspect-[4/3] object-contain" />
-                        <div class="p-4">
-                            <h3 class="font-bold text-lg mb-1">RHAPSODIE WITH SCRAF 2025</h3>
-                            <p class="text-sm text-gray-600 mb-1">30 Agustus 2025</p>
-                            <p class="text-sm text-gray-500 mb-2">SWASANA BRIN THAMRIN CONVENTION...</p>
-                            <div class="flex justify-between text-sm text-gray-700 font-semibold">
-                                <span>Mulai Dari</span>
-                                <span class="text-black">Rp 60.000</span>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-                <!-- Card 1 -->
-                <div class="bg-white rounded-lg shadow overflow-hidden border">
-                    <a href="{{ route('event-detail') }}">
-                        <img src="{{ asset('img/fly-evnt.jpg') }}" class="w-full aspect-[4/3] object-contain" />
-                        <div class="p-4">
-                            <h3 class="font-bold text-lg mb-1">RHAPSODIE WITH SCRAF 2025</h3>
-                            <p class="text-sm text-gray-600 mb-1">30 Agustus 2025</p>
-                            <p class="text-sm text-gray-500 mb-2">SWASANA BRIN THAMRIN CONVENTION...</p>
-                            <div class="flex justify-between text-sm text-gray-700 font-semibold">
-                                <span>Mulai Dari</span>
-                                <span class="text-black">Rp 60.000</span>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-                <!-- Card 1 -->
-                <div class="bg-white rounded-lg shadow overflow-hidden border">
-                    <a href="{{ route('event-detail') }}">
-                        <img src="{{ asset('img/fly-evnt.jpg') }}" class="w-full aspect-[4/3] object-contain" />
-                        <div class="p-4">
-                            <h3 class="font-bold text-lg mb-1">RHAPSODIE WITH SCRAF 2025</h3>
-                            <p class="text-sm text-gray-600 mb-1">30 Agustus 2025</p>
-                            <p class="text-sm text-gray-500 mb-2">SWASANA BRIN THAMRIN CONVENTION...</p>
-                            <div class="flex justify-between text-sm text-gray-700 font-semibold">
-                                <span>Mulai Dari</span>
-                                <span class="text-black">Rp 60.000</span>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-                <!-- Card 1 -->
-                <div class="bg-white rounded-lg shadow overflow-hidden border">
-                    <a href="{{ route('event-detail') }}">
-                        <img src="{{ asset('img/fly-evnt.jpg') }}" class="w-full aspect-[4/3] object-contain" />
-                        <div class="p-4">
-                            <h3 class="font-bold text-lg mb-1">RHAPSODIE WITH SCRAF 2025</h3>
-                            <p class="text-sm text-gray-600 mb-1">30 Agustus 2025</p>
-                            <p class="text-sm text-gray-500 mb-2">SWASANA BRIN THAMRIN CONVENTION...</p>
-                            <div class="flex justify-between text-sm text-gray-700 font-semibold">
-                                <span>Mulai Dari</span>
-                                <span class="text-black">Rp 60.000</span>
-                            </div>
-                        </div>
-                    </a>
-                </div>
-                
+                        </a>
+                    </div>
+                @endforeach
             </div>
+
+            {{ $events->links() }}
         </section>
     </div>
 @endsection

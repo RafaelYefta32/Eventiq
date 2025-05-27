@@ -26,7 +26,7 @@
                     <p class="text-sm text-gray-500">Aryaduta Grand Ballroom</p>
                 </div>
                 <div class="border-t px-4 py-2 text-blue-600 font-medium">
-                    <a href="{{ route('event-detail') }}">Lihat Detail Acara</a>
+                    <a href="#">Lihat Detail Acara</a>
                 </div>
             </div>
 

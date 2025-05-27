@@ -30,7 +30,7 @@ const index = async (req, res) => {
 const indexById = async (req, res) => {
     try {
         const { id } = req.params;
-        console.log(id)
+        
         const events = await Event.findById(id);
         if (!events) {
             return res.status(404).json({ message: "Event not found" });
@@ -46,8 +46,6 @@ const indexById = async (req, res) => {
         res.status(500).json({ message: err.message });
     }
 };
-
-
 
 const create = async (req, res) => {
     try {
@@ -85,7 +83,6 @@ const create = async (req, res) => {
 
             fs.writeFileSync(savePath, req.file.buffer);
 
-            // 3. Update field poster di event
             savedEvent.poster = filename;
             await savedEvent.save();
         }
@@ -116,4 +113,110 @@ const create = async (req, res) => {
     }
 };
 
-module.exports = { create, index, indexById, uploadPoster: upload.single("poster") };
+const update = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const updateData = req.body;
+
+        const sesi = req.body.sessions
+            ? JSON.parse(req.body.sessions) : [];
+
+        const updatedEvent = await Event.findByIdAndUpdate(id, updateData, { new: true });
+
+        if (req.file) {
+            const ext = path.extname(req.file.originalname);
+            const filename = `${id}${ext}`;
+            const savePath = path.join(
+            __dirname,
+            "../../storage/app/public/poster",
+            filename
+            );
+
+            fs.writeFileSync(savePath, req.file.buffer);
+
+            // Update field poster di event
+            updatedEvent.poster = filename;
+            await updatedEvent.save();
+        }
+
+        for (const s of sesi){
+            if(s._id) {
+                await eventDetail.findByIdAndUpdate(s._id, {
+                    title: s.title,
+                    waktu_mulai: s.waktu_mulai,
+                    waktu_selesai: s.waktu_selesai,
+                    lokasi: s.lokasi,
+                    speaker: s.speaker,
+                    deskripsi: s.deskripsi,
+                    require_regist: s.require_regist === "on",
+                })
+            } else {
+                const detail = new eventDetail({
+                    id_event: id,
+                    title: s.title,
+                    waktu_mulai: s.waktu_mulai,
+                    waktu_selesai: s.waktu_selesai,
+                    lokasi: s.lokasi,
+                    speaker: s.speaker,
+                    deskripsi: s.deskripsi,
+                    require_regist: s.require_regist === "on",
+                });
+                await detail.save();
+            }
+        }
+
+        return res.status(201).json({
+            message: "Event Updated Successfully",
+            data: updatedEvent,
+            sesi: sesi,
+            poster: req.file ? req.file.filename : null,
+        });
+    } catch (err) {
+        return res.status(500).json({ message: err.message });
+    }
+}
+
+const destroy = async (req, res) => {
+    try {
+        const { id } = req.params;
+
+        const deleteDetails = await eventDetail.deleteMany({ id_event: id });
+
+        // Hapus file poster
+        const event = await Event.findById(id);
+        if (event && event.poster) {
+            const posterPath = path.join(
+            __dirname,
+            "../../storage/app/public/poster",
+            event.poster
+            );
+            if (fs.existsSync(posterPath)) {
+                fs.unlinkSync(posterPath);
+            }
+        }
+        const deletedEvent = await Event.findByIdAndDelete(id);
+
+        return res.status(200).json({
+            message: "Event and its details deleted successfully",
+            data: deletedEvent,
+        });
+
+    } catch (err) {
+
+    }
+}
+
+const deleteDetail = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const detail = await eventDetail.findByIdAndDelete(id);
+        if (!detail) {
+            return res.status(404).json({ message: "Detail not found" });
+        }
+        return res.status(200).json({ message: "Event Detail deleted successfully" });
+    } catch (err) {
+        return res.status(500).json({ message: err.message });
+    }
+}
+
+module.exports = { create, index, indexById, update, deleteDetail, destroy, uploadPoster: upload.single("poster") };

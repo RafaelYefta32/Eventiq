@@ -15,5 +15,8 @@ router.post('/login', authController.login)
 router.get('/events', eventController.index)
 router.get('/events/detail/:id', eventController.indexById)
 router.post('/events/add', eventController.uploadPoster, eventController.create)
+router.post('/events/update/:id', eventController.uploadPoster, eventController.update)
+router.delete('/events/delete/:id', eventController.destroy)
+router.delete('/events/deleteDetail/:id', eventController.deleteDetail)
 
 module.exports = router

@@ -55,7 +55,7 @@
                             </div>
                             <!-- Tombol Detail -->
                             <div class="md:ml-6">
-                                <a href="{{ route('event-detail') }}"
+                                <a href="#"
                                     class="bg-blue-100 text-blue-700 px-4 py-2 rounded-md font-medium hover:bg-blue-200">
                                     Lihat Detail
                                 </a>
@@ -110,7 +110,7 @@
                             </div>
                             <!-- Tombol Detail -->
                             <div class="md:ml-6">
-                                <a href="{{ route('event-detail') }}"
+                                <a href="#"
                                     class="bg-blue-100 text-blue-700 px-4 py-2 rounded-md font-medium hover:bg-blue-200">
                                     Lihat Detail
                                 </a>

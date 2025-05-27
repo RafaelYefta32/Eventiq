@@ -103,9 +103,9 @@
 
     <nav class="flex items-center justify-between px-6 py-3 bg-white shadow w-full">
         <!-- Logo -->
-        <a class="flex items-center space-x-1" href="{{ route('home') }}">
-            <div class="bg-blue-700 text-white font-bold px-2 py-1 rounded text-xl">yes</div>
-            <span class="text-blue-700 text-xl font-semibold">PLIS</span>
+        <a class="flex items-center space-x-0" href="{{ route('home') }}">
+            <div class="bg-blue-700 text-white font-bold pr-1 px-2 py-1 rounded text-xl">Event</div>
+            <span class="text-blue-700 text-xl font-semibold">iq</span>
         </a>
 
         <!-- Search bar -->

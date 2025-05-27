@@ -46,9 +46,9 @@
                         </svg>
                         <span class="sr-only">Toggle sidebar</span>
                     </button>
-                    <a href="https://flowbite.com" class="flex items-center justify-between mr-4">
-                        <img src="https://flowbite.s3.amazonaws.com/logo.svg" class="mr-3 h-8" alt="Flowbite Logo" />
-                        <span class="self-center text-2xl font-semibold whitespace-nowrap text-blue-700">Eventiq</span>
+                    <a class="flex items-center space-x-0 mr-4" href="{{ route('home') }}">
+                        <div class="bg-blue-700 text-white font-bold pr-1 px-2 py-1 rounded text-xl">Event</div>
+                        <span class="text-blue-700 text-xl font-semibold">iq</span>
                     </a>
                     <form action="#" method="GET" class="hidden md:block md:pl-2">
                         <label for="topbar-search" class="sr-only">Search</label>
@@ -587,7 +587,7 @@
     </div>
 
     @yield('ExtraJS')
-    
+
     <script src="https://cdn.jsdelivr.net/npm/flowbite@2.5.2/dist/flowbite.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @if (session('success'))

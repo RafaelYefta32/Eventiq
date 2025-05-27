@@ -31,32 +31,6 @@ const create = async (req, res) => {
 }
 
 const update = async (req, res) => {
-  // try {
-  //   const { id } = req.params;
-  //   const { password, email, ...rest } = req.body;
-  //   let updateData = { ...rest };
-
-  //   // Check if email already exists
-  //   const existingUser = await User.findOne({ email });
-  //   if (existingUser && existingUser._id.toString() !== id) {
-  //     return res.status(400).json({ message: 'Email already in use' });
-  //   }
-
-  //   // Only update password if it's provided and not empty
-  //   if (password && password.trim() !== '') {
-  //     const hashedPassword = await bcrypt.hash(password, 10);
-  //     updateData.password = hashedPassword;
-  //   }
-
-  //   const user = await User.findByIdAndUpdate(id, updateData, { new: true });
-  //   if (!user) {
-  //     return res.status(404).json({ message: 'User not found' });
-  //   }
-  //   return res.status(200).json({ user: user });
-  // } catch (err) {
-  //   res.status(500).json({ message: err.message });
-  // }
-
   try {
         const { id } = req.params;
         const { password, email, ...rest } = req.body;

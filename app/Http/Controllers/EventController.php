@@ -21,7 +21,7 @@ class EventController extends Controller
 
         // Manual pagination
         $currentPage = request()->get('page', 1);
-        $perPage = 5;
+        $perPage = 4;
         $offset = ($currentPage - 1) * $perPage;
         $items = array_slice($events, $offset, $perPage);
 
@@ -33,14 +33,25 @@ class EventController extends Controller
             ['path' => request()->url(), 'query' => request()->query()]
         );
 
-        return view('panitia.event')->with('events', $paginatedEvents);
+        $user = session('jwt_user');
+        if(!$user || ($user && $user['role'] == 'Member')){
+            return view('Guest_Member.home')->with('events', $paginatedEvents);
+        } else if($user && $user['role'] == 'Panitia'){
+            return view('panitia.event')->with('events', $paginatedEvents);
+        } 
     }
 
     public function indexDetail(string $id){
         $response = Http::get($this->apiUrl . '/events/detail/'. $id);
         $event = $response->json();
         // dd($event);
-        return view('panitia.eventDetail')->with('events', $event);
+
+        $user = session('jwt_user');
+        if(!$user || ($user && $user['role'] == 'Member')){
+            return view('Guest_Member.eventDetail')->with('events', $event);
+        } else if($user && $user['role'] == 'Panitia'){
+            return view('panitia.eventDetail')->with('events', $event);
+        } 
     }
 
     /**
@@ -138,6 +149,12 @@ class EventController extends Controller
     public function edit(string $id)
     {
         //
+        $response = Http::get($this->apiUrl . '/events/detail/'. $id);
+        $event = $response->json();
+        // dd($event);
+
+        return view('panitia.eventEdit')->with('event', $event);
+
     }
 
     /**
@@ -146,13 +163,143 @@ class EventController extends Controller
     public function update(Request $request, string $id)
     {
         //
+        // dd($request->all());
+
+        $data = $request->all();
+        // dd($data);
+        // if(!isset($data['poster'])){
+        //     return redirect()->back()->withErrors(['poster' => 'Poster Event harus diupload'])->withInput();
+        // }
+        
+        $today = now()->setTimezone('Asia/Jakarta');
+        $mulai = \Carbon\Carbon::parse($data['mulai_pendaftaran']);
+        $batas = \Carbon\Carbon::parse($data['batas_pendaftaran']);
+
+        if ($today->between($mulai, $batas)) {
+            $data['status'] = 'Open';
+        } else {
+            $data['status'] = 'Closed';
+        }
+
+        if (isset($data['sessions'])) {
+            if (isset($data['poster'])){
+                $update = Http::attach('poster', $request->file('poster')->get(),$request->file('poster')->getClientOriginalName())->withHeaders([
+                'Accept' => 'application/json',
+                ])->post($this->apiUrl.'/events/update/'.$id, [
+                    'title' => $data['title'],
+                    'tanggal_mulai' => $data['tanggal_mulai'],
+                    'tanggal_selesai' => $data['tanggal_selesai'],
+                    'mulai_pendaftaran' => $data['mulai_pendaftaran'],
+                    'batas_pendaftaran' => $data['batas_pendaftaran'],
+                    'lokasi' => $data['lokasi'],
+                    'speaker' => $data['speaker'],
+                    'deskripsi' => $data['deskripsi'],
+                    'biaya' => $data['biaya'],
+                    'kuota' => $data['kuota'],
+                    'status' => $data['status'],
+                    'sessions' => json_encode($data['sessions']),
+                    'id_panitia' => $data['id_panitia'],
+                ]);
+            } else {
+                $update = Http::withHeaders([
+                'Accept' => 'application/json',
+                ])->post($this->apiUrl.'/events/update/'.$id, [
+                    'title' => $data['title'],
+                    'tanggal_mulai' => $data['tanggal_mulai'],
+                    'tanggal_selesai' => $data['tanggal_selesai'],
+                    'mulai_pendaftaran' => $data['mulai_pendaftaran'],
+                    'batas_pendaftaran' => $data['batas_pendaftaran'],
+                    'lokasi' => $data['lokasi'],
+                    'speaker' => $data['speaker'],
+                    'deskripsi' => $data['deskripsi'],
+                    'biaya' => $data['biaya'],
+                    'kuota' => $data['kuota'],
+                    'status' => $data['status'],
+                    'sessions' => json_encode($data['sessions']),
+                    'id_panitia' => $data['id_panitia'],
+                ]);
+            }
+        } else {
+            if (isset($data['poster'])){
+                $update = Http::attach('poster', $request->file('poster')->get(),$request->file('poster')->getClientOriginalName())->withHeaders([
+                'Accept' => 'application/json',
+                ])->post($this->apiUrl.'/events/update/'.$id, [
+                    'title' => $data['title'],
+                    'tanggal_mulai' => $data['tanggal_mulai'],
+                    'tanggal_selesai' => $data['tanggal_selesai'],
+                    'mulai_pendaftaran' => $data['mulai_pendaftaran'],
+                    'batas_pendaftaran' => $data['batas_pendaftaran'],
+                    'lokasi' => $data['lokasi'],
+                    'speaker' => $data['speaker'],
+                    'deskripsi' => $data['deskripsi'],
+                    'biaya' => $data['biaya'],
+                    'kuota' => $data['kuota'],
+                    'status' => $data['status'],
+                    'id_panitia' => $data['id_panitia'],
+                ]);
+            } else {
+                $update = Http::withHeaders([
+                'Accept' => 'application/json',
+                ])->post($this->apiUrl.'/events/update/'.$id, [
+                    'title' => $data['title'],
+                    'tanggal_mulai' => $data['tanggal_mulai'],
+                    'tanggal_selesai' => $data['tanggal_selesai'],
+                    'mulai_pendaftaran' => $data['mulai_pendaftaran'],
+                    'batas_pendaftaran' => $data['batas_pendaftaran'],
+                    'lokasi' => $data['lokasi'],
+                    'speaker' => $data['speaker'],
+                    'deskripsi' => $data['deskripsi'],
+                    'biaya' => $data['biaya'],
+                    'kuota' => $data['kuota'],
+                    'status' => $data['status'],
+                    'id_panitia' => $data['id_panitia'],
+                ]);
+            }
+        }
+
+        if ($update->successful()){
+            return redirect()->route('panitia-event')->with('success', 'Berhasil Mengupdate Event');
+        } else {
+            $errors = $update->json();
+            // dd($errors);
+            return redirect()->back()->withErrors($errors)->withInput(); 
+        }
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request,string $id)
     {
         //
+        $type = request()->input('type');
+
+        // dd($request->all(), $type, $id);
+
+        if($type == 'event'){
+            $response = Http::delete($this->apiUrl . '/events/delete/' . $id);
+            $delete = $response->json();
+        } else {
+            $response = Http::delete($this->apiUrl . '/events/deleteDetail/' . $id);
+            $delete = $response->json();
+        }
+
+        if($response->successful()){
+            if($type == 'event'){
+                return redirect()->route('panitia-event')->with('success', $delete['message']);
+            } 
+            return redirect()->back()->with('success', $delete['message']);
+        } else {
+            if($type == 'event'){
+                return redirect()->route('panitia-event')->withErrors($delete)->withInput();
+            }
+            return redirect()->back()->withErrors($delete)->withInput();
+        }
+    }
+
+    public function destroyDetail(string $id)
+    {
+        //
+        
     }
 }
