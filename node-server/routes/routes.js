@@ -3,8 +3,11 @@ const router = express.Router()
 const userController = require('../controller/userController')
 const authController = require('../controller/authController')
 const eventController = require('../controller/eventController')
+const eventRegistController = require('../controller/eventRegistController')
+const transactionController = require('../controller/transactionController')
 const uploadPP = require('../middleware/uploadPP')
 const uploadPoster = require('../middleware/uploadPoster')
+const paymentController = require('../controller/paymentController')
 
 router.get('/users', userController.index)
 router.post('/users/create', userController.create)
@@ -14,9 +17,20 @@ router.post('/login', authController.login)
 
 router.get('/events', eventController.index)
 router.get('/events/detail/:id', eventController.indexById)
-router.post('/events/add', eventController.uploadPoster, eventController.create)
+router.post('/events/add', eventController.uploadPoster, eventController.store)
 router.post('/events/update/:id', eventController.uploadPoster, eventController.update)
 router.delete('/events/delete/:id', eventController.destroy)
 router.delete('/events/deleteDetail/:id', eventController.deleteDetail)
+
+router.get('/events/regist/:id', eventRegistController.index)
+router.post('/events/regist/:id', eventRegistController.store)
+router.post('/events/registUpdate/:id', eventRegistController.uploadBukti, eventRegistController.update)
+
+router.post('/transactions', transactionController.index)
+router.post('/transactions/detail/:id', transactionController.indexDetail)
+router.delete('/transactions/delete/:id', transactionController.destroy)
+
+router.get('/payments', paymentController.index)
+router.post('/transactions/payment/:id', paymentController.midtransTransaction)
 
 module.exports = router

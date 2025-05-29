@@ -99,6 +99,15 @@
                 </div>
 
                 <div>
+                    <label for="tipe" class="block mb-1 font-medium">Tipe Event</label>
+                    <select id="tipe" name="tipe" class="w-full border rounded px-3 py-2">
+                        <option value="" disabled selected>Pilih Tipe</option>
+                        <option value="Sertif Umum" {{ $event['tipe'] == 'Sertif Umum' ? 'selected' : '' }}>Sertifikat Umum (Harus hadir Semua Sesi)</option>
+                        <option value="Sertif Per Sesi" {{ $event['tipe'] == 'Sertif Per Sesi' ? 'selected' : '' }}>Sertifikat Per Sesi</option>
+                    </select>
+                </div>
+
+                <div>
                     <label for="deskripsi" class="block mb-1 font-medium">Deskripsi Event</label>
                     <textarea class="w-full border rounded px-3 py-2" id="deskripsi" name="deskripsi" rows="4"
                         placeholder="Tuliskan deskripsi singkat event..." required>{{ $event['deskripsi'] }}</textarea>
@@ -171,13 +180,6 @@
                                         <label class="block text-sm font-medium">Deskripsi</label>
                                         <textarea name="sessions[{{ $i }}][deskripsi]" class="w-full border rounded px-3 py-2">{{ $session['deskripsi'] ?? '' }}</textarea>
                                     </div>
-                                    <div class="flex items-center">
-                                        <input type="checkbox" name="sessions[{{ $i }}][require_regist]"
-                                            id="require_{{ $i }}" class="mr-2"
-                                            {{ isset($session['require_regist']) ? 'checked' : '' }}>
-                                        <label for="require_{{ $i }}" class="text-sm">Perlu
-                                            Registrasi</label>
-                                    </div>
 
                                     @if ($today->lt($mulai))
                                         <button type="button"
@@ -196,9 +198,10 @@
                 </div>
 
                 <div class="flex justify-end gap-4">
-                    
+
                     @if ($today->lt($mulai))
-                        <button type="button" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-700" onclick="deleteSession('{{ route('panitia-event-delete', ['idDetail' => $event['_id']]) }}', 'event')">Hapus
+                        <button type="button" class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-700"
+                            onclick="deleteSession('{{ route('panitia-event-delete', ['idDetail' => $event['_id']]) }}', 'event')">Hapus
                             Event</button>
                     @else
                         <button type="button" class="px-4 py-2 bg-red-300 text-white rounded cursor-not-allowed"
@@ -285,7 +288,7 @@
                 }
             });
 
-            
+
         }
     </script>
 
@@ -335,10 +338,6 @@
           <div class="mb-2">
             <label class="block text-sm font-medium">Deskripsi</label>
             <textarea name="sessions[${sessionIndex}][deskripsi]" class="w-full border rounded px-3 py-2"></textarea>
-          </div>
-          <div class="flex items-center">
-            <input type="checkbox" name="sessions[${sessionIndex}][require_regist]" id="require_${sessionIndex}" class="mr-2">
-            <label for="require_${sessionIndex}" class="text-sm">Perlu Registrasi</label>
           </div>
         </div>
       `;

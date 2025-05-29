@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\EventController;
+use App\Http\Controllers\EventRegistController;
+use App\Http\Controllers\TransactionController;
 
 
 Route::get('/', [EventController::class, 'index'])->name('home');
@@ -14,13 +16,13 @@ Route::get('/event-detail/{id}', [EventController::class, 'indexDetail'])->name(
 Route::middleware('auth')->group(function(){
     Route::middleware(['role:Member'])->group(function(){
 
-        Route::get('/transaksi', function () {
-            return view('Guest_Member.transaksi');
-        })->name('transaksi');
+        Route::get('/transaksi', [TransactionController::class, 'index'])->name('transaksi');
 
-        Route::get('/transaction-detail', function () {
-            return view('Guest_Member.detailTransaksi');
-        })->name('transaction-detail');
+        Route::get('/transaction-detail/{id}', [TransactionController::class, 'indexDetail'])->name('transaction-detail');
+
+        Route::delete('/transaction-detail/{id}', [TransactionController::class, 'destroy'])->name('transaction-cancel');
+
+        Route::post('/transaction/payment/{id}', [TransactionController::class, 'payment'])->name('transaction-payment');
 
         Route::get('/myEvent', function () {
             return view('Guest_Member.myEvent');
@@ -29,6 +31,12 @@ Route::middleware('auth')->group(function(){
         Route::get('/profile', function () {
             return view('Guest_Member.profile');
         })->name('profile');
+
+        Route::get('/event/regist/{id}', [EventRegistController::class, 'create'])->name('event-regist');
+
+        Route::post('/event/regist/{id}', [EventRegistController::class, 'store'])->name('event-regist');
+
+        Route::put('/event/regist/{id}', [EventRegistController::class, 'update'])->name('event-regist-update');
 
     });
 
@@ -84,9 +92,7 @@ Route::middleware('auth')->group(function(){
             return view('keuangan.dashboard');
         })->name('keuangan-dashboard');
 
-        Route::get('/keuangan/payment', function(){
-            return view('keuangan.payment');
-        })->name('keuangan-payment');
+        Route::get('/keuangan/payment', [TransactionController::class, 'indexPayment'])->name('keuangan-payment');
 
         Route::get('/keuangan/profile', function(){
             return view('keuangan.profile');

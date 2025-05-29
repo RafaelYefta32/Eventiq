@@ -1,5 +1,6 @@
 const express = require("express");
 const Event = require("../model/Event");
+const User = require("../model/User");
 const eventDetail = require("../model/eventDetail");
 // const upload = require("../middleware/uploadPoster");
 const multer = require("multer");
@@ -35,19 +36,25 @@ const indexById = async (req, res) => {
         if (!events) {
             return res.status(404).json({ message: "Event not found" });
         }
+
         // Fetch event details for each event
         const details = await eventDetail.find({ id_event: events._id });
         const eventsWithDetails = {
             ...events.toObject(),
             details,
         };
-        res.json(eventsWithDetails);
+
+        const panitia = await User.findById(events.id_panitia);
+ 
+        res.json({
+            event: eventsWithDetails, 
+            panitia: panitia.name});
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
 };
 
-const create = async (req, res) => {
+const store = async (req, res) => {
     try {
         const body = req.body;
         // console.log(body);
@@ -63,6 +70,7 @@ const create = async (req, res) => {
             biaya: parseInt(body.biaya),
             maks_peserta: parseInt(body.kuota),
             status: body.status,
+            tipe: body.tipe || "Sertif Biasa",
             id_panitia: body.id_panitia,
             poster: req.file ? req.file.filename : null,
         });
@@ -97,7 +105,6 @@ const create = async (req, res) => {
                 lokasi: s.lokasi,
                 speaker: s.speaker,
                 deskripsi: s.deskripsi,
-                require_regist: s.require_regist === "on",
             });
             await detail.save();
         }
@@ -219,4 +226,4 @@ const deleteDetail = async (req, res) => {
     }
 }
 
-module.exports = { create, index, indexById, update, deleteDetail, destroy, uploadPoster: upload.single("poster") };
+module.exports = { store, index, indexById, update, deleteDetail, destroy, uploadPoster: upload.single("poster") };

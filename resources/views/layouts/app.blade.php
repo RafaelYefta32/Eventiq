@@ -21,12 +21,14 @@
     <link href="https://cdn.jsdelivr.net/npm/flowbite@3.1.2/dist/flowbite.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
 
+    <script type="text/javascript" src="https://app.sandbox.midtrans.com/snap/snap.js"
+        data-client-key="SB-Mid-client-Al6LCYq9l5XDe0ko"></script>
 
     @yield('ExtraCSS')
 </head>
 
 <body class="font-sans antialiased">
-    <div class="min-h-screen bg-gray-200 ">
+    <div class="min-h-screen bg-gray-200">
         @include('layouts.navigation')
 
         @yield('content')

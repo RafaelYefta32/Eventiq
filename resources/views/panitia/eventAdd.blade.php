@@ -68,7 +68,7 @@
                             placeholder="Contoh: 200" value="{{ old('kuota') }}">
                     </div>
                     <div hidden>
-                        <label for="id_panitia" class="block mb-1 font-medium">Kuota Maksimal</label>
+                        <label for="id_panitia" class="block mb-1 font-medium">id panitia</label>
                         <input type="text" class="w-full border rounded px-3 py-2" id="id_panitia" name="id_panitia" value="{{ old('id_panitia', $jwt_user['_id']) }}" required placeholder="Contoh: 200">
                     </div>
                     <div hidden>
@@ -80,6 +80,15 @@
                         <label for="today" class="block mb-1 font-medium">today</label>
                         <input type="datetime-local" class="w-full border rounded px-3 py-2" id="today" name="today" value="{{ old('today', date('Y-m-d\TH:i')) }}" required placeholder="Contoh: 200">
                     </div>
+                </div>
+                
+                <div id="tipe-container" style="display: none;">
+                    <label for="tipe" class="block mb-1 font-medium">Tipe Event</label>
+                    <select id="tipe" name="tipe" class="w-full border rounded px-3 py-2" >
+                        <option value="" disabled selected>Pilih Tipe</option>
+                        <option value="Sertif Umum">Sertifikat Umum (Harus hadir Semua Sesi)</option>
+                        <option value="Sertif Per Sesi">Sertifikat Per Sesi</option>
+                    </select>
                 </div>
 
                 <div>
@@ -140,10 +149,6 @@
                                         <label class="block text-sm font-medium">Deskripsi</label>
                                         <textarea name="sessions[{{ $i }}][deskripsi]" class="w-full border rounded px-3 py-2">{{ $session['deskripsi'] ?? '' }}</textarea>
                                     </div>
-                                    <div class="flex items-center">
-                                        <input type="checkbox" name="sessions[{{ $i }}][require_regist]" id="require_{{ $i }}" class="mr-2" {{ isset($session['require_regist']) ? 'checked' : '' }}>
-                                        <label for="require_{{ $i }}" class="text-sm">Perlu Registrasi</label>
-                                    </div>
                                 </div>
                             @endforeach
                         @endif
@@ -152,8 +157,7 @@
 
                 <div class="flex justify-end gap-4">
                     <a href="/event" class="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400">Batal</a>
-                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Tambah
-                        Event</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Tambah Event</button>
                 </div>
             </form>
         </div>
@@ -200,14 +204,14 @@
             <label class="block text-sm font-medium">Deskripsi</label>
             <textarea name="sessions[${sessionIndex}][deskripsi]" class="w-full border rounded px-3 py-2"></textarea>
           </div>
-          <div class="flex items-center">
-            <input type="checkbox" name="sessions[${sessionIndex}][require_regist]" id="require_${sessionIndex}" class="mr-2">
-            <label for="require_${sessionIndex}" class="text-sm">Perlu Registrasi</label>
-          </div>
         </div>
       `;
 
             container.insertAdjacentHTML('beforeend', sessionHTML);
+
+            if(sessionIndex > 0) {
+                document.getElementById('tipe-container').style.display = 'block';
+            }
         }
     </script>
 @endsection

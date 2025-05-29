@@ -67,6 +67,9 @@
                     <li>
                         <strong>Kuota Maksimal:</strong> {{ $events['maks_peserta'] }} Peserta
                     </li>
+                    <li>
+                        <strong>Tipe:</strong> {{ $events['tipe'] === 'Sertif Umum' ? 'Sertifikat Umum (Harus hadir Semua Sesi)' : 'Sertifikat untuk setiap sesi' }} 
+                    </li>
                 </ul>
 
                 <!-- Aksi -->

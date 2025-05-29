@@ -54,8 +54,13 @@
                     {{ $pendaftaranMulai->translatedFormat('d F Y, H.i') }} WIB -
                     {{ $pendaftaranSelesai->translatedFormat('d F Y, H.i') }} WIB
                 </p>
+
+                <p class="text-sm text-gray-800 mb-1">
+                    {{ $events['tipe'] === 'Sertif Umum' ? 'Sertifikat Umum (Harus hadir Semua Sesi)' : 'Mendapatkan Sertifikat untuk setiap sesi' }}
+                </p>
+
                 <hr class="my-2">
-                <p class="text-sm">Dibuat oleh <strong>Nama Panitia</strong></p>
+                <p class="text-sm">Dibuat oleh <strong>{{ $panitia }}</strong></p>
             </div>
 
             <div class="bg-white rounded-lg shadow p-4">
@@ -69,9 +74,10 @@
                         data-modal-target="authModal" data-modal-toggle="authModal">Daftar
                         Sekarang</button>
                 @else
-                    <button
-                        class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded font-semibold transition-colors">Daftar
-                        Sekarang</button>
+                    <a href="{{ route('event-regist', ['id' => $events['_id']]) }}">
+                        <button
+                            class="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded font-semibold transition-colors">Daftar Event</button>
+                    </a>
                 @endif
             </div>
 

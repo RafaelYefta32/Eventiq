@@ -43,12 +43,14 @@ class EventController extends Controller
 
     public function indexDetail(string $id){
         $response = Http::get($this->apiUrl . '/events/detail/'. $id);
-        $event = $response->json();
+        $event = $response->json()['event'];
+        $panitia = $response->json()['panitia'];
+
         // dd($event);
 
         $user = session('jwt_user');
         if(!$user || ($user && $user['role'] == 'Member')){
-            return view('Guest_Member.eventDetail')->with('events', $event);
+            return view('Guest_Member.eventDetail')->with('events', $event)->with('panitia', $panitia);
         } else if($user && $user['role'] == 'Panitia'){
             return view('panitia.eventDetail')->with('events', $event);
         } 
@@ -68,13 +70,18 @@ class EventController extends Controller
     public function store(Request $request)
     {
         //
-        // dd($request->all());
+        
         $data = $request->all();
         // dd($data);
         if(!isset($data['poster'])){
             return redirect()->back()->withErrors(['poster' => 'Poster Event harus diupload'])->withInput();
         }
-        
+
+        if(!isset($data['tipe'])) {
+            $data['tipe'] = 'Sertif Biasa';
+        }
+
+        // dd($data);
         $today = now()->setTimezone('Asia/Jakarta');
         $mulai = \Carbon\Carbon::parse($data['mulai_pendaftaran']);
         $batas = \Carbon\Carbon::parse($data['batas_pendaftaran']);
@@ -101,6 +108,7 @@ class EventController extends Controller
                 'biaya' => $data['biaya'],
                 'kuota' => $data['kuota'],
                 'status' => $data['status'],
+                'tipe' => $data['tipe'],
                 'sessions' => json_encode($data['sessions']),
                 'id_panitia' => $data['id_panitia'],
             ]);
@@ -119,11 +127,10 @@ class EventController extends Controller
                 'biaya' => $data['biaya'],
                 'kuota' => $data['kuota'],
                 'status' => $data['status'],
+                'tipe' => $data['tipe'],
                 'id_panitia' => $data['id_panitia'],
             ]);
         }
-        
-
 
         if ($create->successful()){
             return redirect()->route('panitia-event')->with('success', 'Berhasil Menambahkan Event');
@@ -197,6 +204,7 @@ class EventController extends Controller
                     'biaya' => $data['biaya'],
                     'kuota' => $data['kuota'],
                     'status' => $data['status'],
+                    'tipe' => $data['tipe'],
                     'sessions' => json_encode($data['sessions']),
                     'id_panitia' => $data['id_panitia'],
                 ]);
@@ -215,6 +223,7 @@ class EventController extends Controller
                     'biaya' => $data['biaya'],
                     'kuota' => $data['kuota'],
                     'status' => $data['status'],
+                    'tipe' => $data['tipe'],
                     'sessions' => json_encode($data['sessions']),
                     'id_panitia' => $data['id_panitia'],
                 ]);
@@ -235,6 +244,7 @@ class EventController extends Controller
                     'biaya' => $data['biaya'],
                     'kuota' => $data['kuota'],
                     'status' => $data['status'],
+                    'tipe' => $data['tipe'],
                     'id_panitia' => $data['id_panitia'],
                 ]);
             } else {
@@ -252,6 +262,7 @@ class EventController extends Controller
                     'biaya' => $data['biaya'],
                     'kuota' => $data['kuota'],
                     'status' => $data['status'],
+                    'tipe' => $data['tipe'],
                     'id_panitia' => $data['id_panitia'],
                 ]);
             }

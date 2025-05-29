@@ -30,10 +30,6 @@ const eventDetailSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
-    require_regist: {
-        type: Boolean,
-        required: true,
-    }
 })
 
 module.exports = mongoose.model('eventDetail', eventDetailSchema, 'event_details');

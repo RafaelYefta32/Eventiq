@@ -50,6 +50,10 @@ const eventSchema = new mongoose.Schema({
         type: String,
         default: null,
     },
+    tipe: {
+        type: String,
+        default: 'Sertif Biasa',
+    },
     id_panitia: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
