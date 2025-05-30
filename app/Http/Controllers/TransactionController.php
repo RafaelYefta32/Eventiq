@@ -123,6 +123,18 @@ class TransactionController extends Controller
     public function update(Request $request, string $id)
     {
         //
+        $data = $request->all();
+        // dd($data['value']);
+        $update = Http::put($this->apiUrl . '/payments/update/'. $id, [
+            'status' => $data['value'],
+        ]);
+
+        if ($update->successful()){
+            // dd("amann");
+            return redirect()->back()->with('success', $update->json()['message']);
+        } else {
+            return redirect()->back()->withErrors('error', $update->json()['message']);
+        }
     }
 
     /**

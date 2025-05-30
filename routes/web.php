@@ -94,6 +94,8 @@ Route::middleware('auth')->group(function(){
 
         Route::get('/keuangan/payment', [TransactionController::class, 'indexPayment'])->name('keuangan-payment');
 
+        Route::put('/keuangan/payment/{id}', [TransactionController::class, 'update'])->name('keuangan-payment-update');
+
         Route::get('/keuangan/profile', function(){
             return view('keuangan.profile');
         })->name('keuangan-profile');

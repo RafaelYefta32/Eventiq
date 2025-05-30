@@ -31,6 +31,7 @@ router.post('/transactions/detail/:id', transactionController.indexDetail)
 router.delete('/transactions/delete/:id', transactionController.destroy)
 
 router.get('/payments', paymentController.index)
+router.put('/payments/update/:id', paymentController.update)
 router.post('/transactions/payment/:id', paymentController.midtransTransaction)
 
 module.exports = router

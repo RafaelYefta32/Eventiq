@@ -7,6 +7,9 @@ const registDetail = require("../model/registDetail");
 const fs = require("fs");
 const path = require("path");
 
+const QRCode = require("qrcode");
+const nodemailer = require("nodemailer")
+
 const snap = require("../midtrans");
 
 const index = async (req, res) => {
@@ -208,4 +211,98 @@ const paymentStatus = async (req, req2) => {
     }
 };
 
-module.exports = { midtransTransaction, paymentStatus, index };
+const update = async (req, res) => {
+    try {
+        const { id } = req.params;
+        const body = req.body;
+
+        const regist = await registration.findByIdAndUpdate(
+            id,
+            {
+                payment_status:
+                    body.status == "Disetujui" ? "Approved" : "Rejected",
+            },
+            { new: true }
+        );
+
+        const user = await User.findById(regist.id_user);
+        const event = await Event.findById(regist.id_event);
+
+        // console.log(body.status, regist, user)
+        // console.log(user, event)
+
+        let qrDataUrl = null;
+        if (body.status === "Disetujui") {
+            const qrData = {
+                registration_id: regist._id,
+                user_id: user._id,
+                event_id: regist.id_event,
+                name: user.name,
+                email: user.email,
+            };
+
+            const qrString = JSON.stringify(qrData);
+            qrDataUrl = await QRCode.toDataURL(qrString);
+
+            regist.qrcode = qrDataUrl;
+        }
+
+        await regist.save();
+
+        const transporter = nodemailer.createTransport({
+            service: "gmail",
+            auth: {
+                user: "eventiq.web@gmail.com",
+                pass: "oqiajzmdcrjeszxg", // App Password
+            },
+        });
+
+        if (body.status === "Disetujui") {
+            const mailOptions = {
+                from: "eventiq.web@gmail.com",
+                to: user.email,
+                subject: "Eventiq Notifications",
+                html: `
+                    <p>Hai ${user.name},</p>
+                    <p>Registrasi Anda untuk event <strong>${event.title}</strong> telah disetujui.</p>
+                    <p>Berikut adalah QR Code Anda:</p>
+                    <img src="cid:qrcodeimg" alt="QR Code" />
+                    <p>Silakan tunjukkan QR ini saat hadir di lokasi.</p>
+                    <p>Terima kasih.</p>
+                `,
+                attachments: [
+                    {
+                        filename: "qrcode.png",
+                        content: qrDataUrl.split("base64,")[1],
+                        encoding: "base64",
+                        cid: "qrcodeimg", // referensi untuk tag <img src="cid:qrcodeimg">
+                    },
+                ],
+            };
+
+            await transporter.sendMail(mailOptions, function (error, info) {
+                if (error) {
+                    console.log(error);
+                } else {
+                    console.log("Email sent: " + info.response);
+                }
+            });
+        }
+
+        res.status(201).json({
+            message: "Payment Updated Successfully",
+            qrCode: qrDataUrl,
+        });
+    } catch (err) {
+        res.status(500).json({
+            message: "Kesalahan",
+        });
+    }
+};
+
+module.exports = {
+    midtransTransaction,
+    paymentStatus,
+    index,
+    update,
+};
