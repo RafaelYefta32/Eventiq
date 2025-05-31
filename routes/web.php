@@ -6,6 +6,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventRegistController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\AttendanceController;
 
 
 Route::get('/', [EventController::class, 'index'])->name('home');
@@ -24,9 +25,7 @@ Route::middleware('auth')->group(function(){
 
         Route::post('/transaction/payment/{id}', [TransactionController::class, 'payment'])->name('transaction-payment');
 
-        Route::get('/myEvent', function () {
-            return view('Guest_Member.myEvent');
-        })->name('myEvent');
+        Route::get('/myEvent', [EventController::class, 'indexMember'])->name('myEvent');
 
         Route::get('/profile', function () {
             return view('Guest_Member.profile');
@@ -83,6 +82,9 @@ Route::middleware('auth')->group(function(){
 
         Route::delete('/panitia/eventDelete/{idDetail}', [EventController::class, 'destroy'])->name('panitia-event-delete');
 
+        Route::post('/panitia/scan', [AttendanceController::class, 'index'])->name('panitia-scan');
+
+        Route::post('/panitia/scanUpdate', [AttendanceController::class, 'store'])->name('panitia-scan-update');
         
     });
 
@@ -99,7 +101,6 @@ Route::middleware('auth')->group(function(){
         Route::get('/keuangan/profile', function(){
             return view('keuangan.profile');
         })->name('keuangan-profile');
-
 
     });
     

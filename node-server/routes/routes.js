@@ -8,6 +8,7 @@ const transactionController = require('../controller/transactionController')
 const uploadPP = require('../middleware/uploadPP')
 const uploadPoster = require('../middleware/uploadPoster')
 const paymentController = require('../controller/paymentController')
+const attendanceController = require('../controller/attendanceController')
 
 router.get('/users', userController.index)
 router.post('/users/create', userController.create)
@@ -17,6 +18,7 @@ router.post('/login', authController.login)
 
 router.get('/events', eventController.index)
 router.get('/events/detail/:id', eventController.indexById)
+router.get('/myEvent/:id', eventController.indexMember)
 router.post('/events/add', eventController.uploadPoster, eventController.store)
 router.post('/events/update/:id', eventController.uploadPoster, eventController.update)
 router.delete('/events/delete/:id', eventController.destroy)
@@ -33,5 +35,7 @@ router.delete('/transactions/delete/:id', transactionController.destroy)
 router.get('/payments', paymentController.index)
 router.put('/payments/update/:id', paymentController.update)
 router.post('/transactions/payment/:id', paymentController.midtransTransaction)
+
+router.post('/attendance/scan', attendanceController.store)
 
 module.exports = router

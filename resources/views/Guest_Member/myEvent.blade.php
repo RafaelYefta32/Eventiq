@@ -26,44 +26,64 @@
             </div> --}}
             {{-- jika ada event mendatang --}}
             <div class="border rounded-md overflow-hidden shadow-sm">
+                @foreach ($datas as $data)
+                    @if (\Carbon\Carbon::now()->setTimezone('Asia/Jakarta')->lt(\Carbon\Carbon::parse($data['event']['tanggal_mulai'])))
+                        <div class="flex flex-col md:flex-row items-start gap-4 p-4 bg-gray-100">
+                            <!-- Thumbnail Tiket -->
+                            <img src="{{ asset('/storage/poster/' . $data['event']['poster']) }}" alt="Tiket"
+                                class="w-40 h-40 object-cover border" />
 
-                <div class="flex flex-col md:flex-row items-start gap-4 p-4 bg-gray-100">
-                    <!-- Thumbnail Tiket -->
-                    <img src="{{ asset('img/fly-evnt.jpg') }}" alt="Tiket" class="w-40 h-40 object-cover border" />
+                            <!-- Info Transaksi -->
+                            <div class="flex flex-col w-full gap-10 h-full min-h-full">
+                                <div>
+                                    <h2 class="font-semibold text-lg">
+                                        {{ $data['event']['title'] }}
+                                    </h2>
+                                    <p class="flex items-center text-orange-500 mt-1">
+                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" stroke-width="2"
+                                            viewBox="0 0 24 24">
+                                            <path d="M12 8v4l3 3" />
+                                            <circle cx="12" cy="12" r="10" />
+                                        </svg>
+                                        {{ intval(floor(\Carbon\Carbon::now()->setTimezone('Asia/Jakarta')->diffInDays(\Carbon\Carbon::parse($data['event']['tanggal_mulai']), false))) }}
+                                        days to go
+                                    </p>
+                                </div>
+                                <div class="flex flex-col md:flex-row w-full items-start md:items-end gap-4">
+                                    <div class="flex-1 space-y-1">
+                                        <p><span class="font-bold">Tanggal :</span>
+                                            <br>{{ \Carbon\Carbon::parse($data['event']['tanggal_mulai'])->translatedFormat('d F Y, H.i') }}
+                                            WIB -
+                                            {{ \Carbon\Carbon::parse($data['event']['tanggal_selesai'])->translatedFormat('d F Y, H.i') }}
+                                            WIB
+                                        </p>
+                                    </div>
+                                    <div class="flex-1 space-y-1">
+                                        <p><span class="font-bold">Lokasi:</span><br> {{ $data['event']['lokasi'] }}</p>
+                                    </div>
 
-                    <!-- Info Transaksi -->
-                    <div class="flex flex-col w-full gap-10 h-full min-h-full">
-                        <div>
-                            <h2 class="font-semibold text-lg">
-                                Avatar: The Legend of Aang – A Musical Journey / SIS Palembang Year-End Concert 2025
-                            </h2>
-                            <p class="flex items-center text-orange-500 mt-1">
-                                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" stroke-width="2"
-                                    viewBox="0 0 24 24">
-                                    <path d="M12 8v4l3 3" />
-                                    <circle cx="12" cy="12" r="10" />
-                                </svg>
-                                13 days to go
-                            </p>
+                                    <!-- Tombol Detail -->
+                                    <div class="md:ml-6 flex flex-col md:flex-row gap-2 md:gap-4">
+                                        <a href="{{ $data['registration']['qrcode'] }}" download
+                                            class="bg-green-100 text-green-700 px-3 py-2 rounded-md font-medium hover:bg-green-200 flex items-center gap-2 text-sm w-full md:w-auto justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+                                            </svg>
+                                            Download QR Code
+                                        </a>
+                                        <a href="{{ route('event-detail', ['id' => $data['event']['_id']]) }}"
+                                            class="bg-blue-100 text-blue-700 px-4 py-2 rounded-md font-medium hover:bg-blue-200 w-full md:w-auto text-center">
+                                            Lihat Detail
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
-                        <div class="flex flex-col md:flex-row w-full items-start md:items-end gap-4">
-                            <div class="flex-1 space-y-1">
-                                <p><span class="font-bold">Tanggal :</span> <br>30 Mei 2025, 13:00 - 15:00 WIB</p>
-                            </div>
-                            <div class="flex-1 space-y-1">
-                                <p><span class="font-bold">Lokasi:</span><br> JoshClub 52nd St.</p>
-                            </div>
-                            <!-- Tombol Detail -->
-                            <div class="md:ml-6">
-                                <a href="#"
-                                    class="bg-blue-100 text-blue-700 px-4 py-2 rounded-md font-medium hover:bg-blue-200">
-                                    Lihat Detail
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
+                    @endif
+                @endforeach
             </div>
 
         </div>
@@ -79,46 +99,64 @@
             </div> --}}
             {{-- jika ada event yang sudah berlalu --}}
             <div class="border rounded-md overflow-hidden shadow-sm">
+                @foreach ($datas as $data)
+                    @if (\Carbon\Carbon::now()->setTimezone('Asia/Jakarta')->gt(\Carbon\Carbon::parse($data['event']['tanggal_selesai'])))
+                        <div class="flex flex-col md:flex-row items-start gap-4 p-4 bg-gray-100">
+                            <!-- Thumbnail Tiket -->
+                            <img src="{{ asset('/storage/poster/' . $data['event']['poster']) }}" alt="Tiket"
+                                class="w-40 h-40 object-cover border" />
 
-                <div class="flex flex-col md:flex-row items-start gap-4 p-4 bg-gray-100">
-                    <!-- Thumbnail Tiket -->
-                    <img src="{{ asset('img/fly-evnt.jpg') }}" alt="Tiket" class="w-40 h-40 object-cover border" />
+                            <!-- Info Transaksi -->
+                            <div class="flex flex-col w-full gap-10 h-full min-h-full">
+                                <div>
+                                    <h2 class="font-semibold text-lg">
+                                        {{ $data['event']['title'] }}
+                                    </h2>
+                                    <p class="flex items-center text-orange-500 mt-1">
+                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" stroke-width="2"
+                                            viewBox="0 0 24 24">
+                                            <path d="M12 8v4l3 3" />
+                                            <circle cx="12" cy="12" r="10" />
+                                        </svg>
+                                        {{ abs(intval(floor(\Carbon\Carbon::now()->setTimezone('Asia/Jakarta')->diffInDays(\Carbon\Carbon::parse($data['event']['tanggal_mulai']), false)))) }}
+                                        days a go
+                                    </p>
+                                </div>
+                                <div class="flex flex-col md:flex-row w-full items-start md:items-end gap-4">
+                                    <div class="flex-1 space-y-1">
+                                        <p><span class="font-bold">Tanggal :</span>
+                                            <br>{{ \Carbon\Carbon::parse($data['event']['tanggal_mulai'])->translatedFormat('d F Y, H.i') }}
+                                            WIB -
+                                            {{ \Carbon\Carbon::parse($data['event']['tanggal_selesai'])->translatedFormat('d F Y, H.i') }}
+                                            WIB
+                                        </p>
+                                    </div>
+                                    <div class="flex-1 space-y-1">
+                                        <p><span class="font-bold">Lokasi:</span><br> {{ $data['event']['lokasi'] }}</p>
+                                    </div>
 
-                    <!-- Info Transaksi -->
-                    <div class="flex flex-col w-full gap-10 h-full min-h-full">
-                        <div>
-                            <h2 class="font-semibold text-lg">
-                                Avatar: The Legend of Aang – A Musical Journey / SIS Palembang Year-End Concert 2025
-                            </h2>
-                            <p class="flex items-center text-green-500 mt-1">
-                                <svg class="w-4 h-4 mr-1 text-green-800 dark:text-white" aria-hidden="true"
-                                    xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path fill-rule="evenodd"
-                                        d="M2 12C2 6.477 6.477 2 12 2s10 4.477 10 10-4.477 10-10 10S2 17.523 2 12Zm13.707-1.293a1 1 0 0 0-1.414-1.414L11 12.586l-1.793-1.793a1 1 0 0 0-1.414 1.414l2.5 2.5a1 1 0 0 0 1.414 0l4-4Z"
-                                        clip-rule="evenodd" />
-                                </svg>
-                                30 days ago
-                            </p>
+                                    <!-- Tombol Detail -->
+                                    <div class="md:ml-6 flex flex-col md:flex-row gap-2 md:gap-4">
+                                        <a href="{{ $data['registration']['qrcode'] }}" download
+                                            class="bg-green-100 text-green-700 px-3 py-2 rounded-md font-medium hover:bg-green-200 flex items-center gap-2 text-sm w-full md:w-auto justify-center">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
+                                                viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+                                            </svg>
+                                            Download QR Code
+                                        </a>
+                                        <a href="{{ route('event-detail', ['id' => $data['event']['_id']]) }}"
+                                            class="bg-blue-100 text-blue-700 px-4 py-2 rounded-md font-medium hover:bg-blue-200 w-full md:w-auto text-center">
+                                            Lihat Detail
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
-                        <div class="flex flex-col md:flex-row w-full items-start md:items-end gap-4">
-                            <div class="flex-1 space-y-1">
-                                <p><span class="font-bold">Tanggal :</span> <br>17 April 2025, 13:00 - 15:00 WIB</p>
-                            </div>
-                            <div class="flex-1 space-y-1">
-                                <p><span class="font-bold">Lokasi:</span><br> JoshClub 52nd St.</p>
-                            </div>
-                            <!-- Tombol Detail -->
-                            <div class="md:ml-6">
-                                <a href="#"
-                                    class="bg-blue-100 text-blue-700 px-4 py-2 rounded-md font-medium hover:bg-blue-200">
-                                    Lihat Detail
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
+                    @endif
+                @endforeach
             </div>
         </div>
     </div>

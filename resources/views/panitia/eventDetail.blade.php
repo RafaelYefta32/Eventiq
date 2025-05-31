@@ -11,7 +11,8 @@
         <div class="bg-white rounded-lg shadow-lg overflow-hidden md:flex">
             <!-- Poster -->
             <div class="md:w-1/3">
-                <img src="{{ asset('/storage/poster/'.$events['poster']) }}" alt="Poster Event" class="w-full h-full object-cover">
+                <img src="{{ asset('/storage/poster/' . $events['poster']) }}" alt="Poster Event"
+                    class="w-full h-full object-cover">
             </div>
 
             <!-- Informasi Event -->
@@ -68,7 +69,8 @@
                         <strong>Kuota Maksimal:</strong> {{ $events['maks_peserta'] }} Peserta
                     </li>
                     <li>
-                        <strong>Tipe:</strong> {{ $events['tipe'] === 'Sertif Umum' ? 'Sertifikat Umum (Harus hadir Semua Sesi)' : 'Sertifikat untuk setiap sesi' }} 
+                        <strong>Tipe:</strong>
+                        {{ $events['tipe'] === 'Sertif Umum' ? 'Sertifikat Umum (Harus hadir Semua Sesi)' : 'Sertifikat untuk setiap sesi' }}
                     </li>
                 </ul>
 
@@ -79,7 +81,109 @@
                     </a>
                     <button class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">Upload
                         Sertifikat</button>
-                    <button class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">Scan Kehadiran</button>
+                    @if (\Carbon\Carbon::now()->setTimezone('Asia/Jakarta')->lt(\Carbon\Carbon::parse($events['tanggal_mulai'])))
+                        @if (count($events['details']) > 0)
+                            <button class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
+                                data-modal-target="readProductModal" data-modal-toggle="readProductModal">Scan
+                                Kehadiran</button>
+                        @else
+                            <form action="{{ route('panitia-scan') }}" method="POST">
+                                @csrf
+                                <input type="text" name="tipe" value="Event" hidden>
+                                <input type="text" name="id" value="{{ $events['_id'] }}" hidden>
+                                <input type="text" name="title" value="{{ $events['title'] }}" hidden>
+
+                                <button class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
+                                    type="submit">Scan
+                                    Kehadiran</button>
+                            </form>
+                        @endif
+                    @else
+                            <button class="bg-gray-400 text-white px-4 py-2 rounded cursor-not-allowed opacity-60" disabled>
+                                Scan Kehadiran
+                            </button>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        <!-- Main modal -->
+        <div id="readProductModal" tabindex="-1" aria-hidden="true"
+            class="hidden overflow-y-auto overflow-x-hidden fixed top-0 right-0 left-0 z-50 justify-center items-center w-full md:inset-0 h-modal md:h-full">
+            <div class="relative p-4 w-full max-w-xl h-full md:h-auto">
+                <!-- Modal content -->
+                <div class="relative p-4 bg-white rounded-lg shadow dark:bg-gray-800 sm:p-5">
+                    <!-- Modal header -->
+                    <div class="flex justify-between mb-4 rounded-t sm:mb-5">
+                        <div class="text-lg text-gray-900 md:text-xl dark:text-white">
+                            @if (count($events['details']) > 0)
+                                <h3 class="font-semibold ">
+                                    Pilih Sesi
+                                </h3>
+                            @else
+                                <h3 class="font-semibold ">
+                                    Scan Kehadiran
+                                </h3>
+                            @endif
+                        </div>
+                        <div>
+                            <button type="button"
+                                class="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm p-1.5 inline-flex dark:hover:bg-gray-600 dark:hover:text-white"
+                                data-modal-toggle="readProductModal">
+                                <svg aria-hidden="true" class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path fill-rule="evenodd"
+                                        d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                                        clip-rule="evenodd"></path>
+                                </svg>
+                                <span class="sr-only">Close modal</span>
+                            </button>
+                        </div>
+                    </div>
+                    @if (count($events['details']) > 0)
+                        <form action="{{ route('panitia-scan') }}" method="POST">
+                            @csrf
+                            <fieldset>
+                                <legend class="mb-2 font-semibold leading-none text-gray-900 dark:text-white">Pilih Sesi
+                                    untuk Scan Kehadiran</legend>
+                                <div class="space-y-2">
+                                    @foreach ($events['details'] as $session)
+                                        <div class="flex items-center">
+                                            <input id="session-{{ $loop->index }}" name="id2" type="radio"
+                                                value="{{ $session['_id'] }}"
+                                                class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500" required>
+                                            <label for="session-{{ $loop->index }}"
+                                                class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">
+                                                {{ $session['title'] }}
+                                                ({{ \Carbon\Carbon::parse($session['waktu_mulai'])->translatedFormat('d F Y, H.i') }}
+                                                WIB)
+                                            </label>
+                                        </div>
+                                        <input type="text" name="tipe" value="Sesi" hidden>
+                                        <input type="text" name="id" value="{{ $events['_id'] }}" hidden>
+                                        <input type="text" name="title" value="{{ $events['title'] }}" hidden>
+                                        <input type="text" name="title_sesi" value="{{ $session['title'] }}" hidden>
+                                    @endforeach
+                                </div>
+                            </fieldset>
+                            <div class="flex justify-end gap-2 mt-6">
+                                <div class="flex items-center space-x-3 sm:space-x-4">
+                                    <button type="submit"
+                                        class="text-white inline-flex items-center bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
+                                        <svg class="mr-1 -ml-1 w-5 h-5" aria-hidden="true"
+                                            xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none"
+                                            viewBox="0 0 24 24">
+                                            <path stroke="currentColor" stroke-linejoin="round" stroke-width="2"
+                                                d="M4 18V8a1 1 0 0 1 1-1h1.5l1.707-1.707A1 1 0 0 1 8.914 5h6.172a1 1 0 0 1 .707.293L17.5 7H19a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" />
+                                            <path stroke="currentColor" stroke-linejoin="round" stroke-width="2"
+                                                d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                        </svg>
+                                        Scan
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    @endif
                 </div>
             </div>
         </div>

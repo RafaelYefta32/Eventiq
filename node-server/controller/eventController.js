@@ -2,6 +2,7 @@ const express = require("express");
 const Event = require("../model/Event");
 const User = require("../model/User");
 const eventDetail = require("../model/eventDetail");
+const registration = require("../model/Registration");
 // const upload = require("../middleware/uploadPoster");
 const multer = require("multer");
 const fs = require("fs");
@@ -51,6 +52,32 @@ const indexById = async (req, res) => {
             panitia: panitia.name});
     } catch (err) {
         res.status(500).json({ message: err.message });
+    }
+};
+
+const indexMember = async (req, res) => {
+    try {
+        const { id } = req.params
+        const registered = await registration.find({ id_user: id, payment_status: "Approved" });
+
+        // Ambil semua event yang didaftarkan user
+        const eventIds = registered.map(r => r.id_event);
+        const events = await Event.find({ _id: { $in: eventIds } });
+
+        // Gabungkan data registration dengan event
+        const result = registered.map(reg => {
+            const event = events.find(ev => ev._id.toString() === reg.id_event.toString());
+            return {
+                registration: reg,
+                event: event
+            };
+        });
+
+        res.status(200).json(result);
+    } catch (err) {
+        res.status(500).json({
+            message: err.message
+        })
     }
 };
 
@@ -226,4 +253,4 @@ const deleteDetail = async (req, res) => {
     }
 }
 
-module.exports = { store, index, indexById, update, deleteDetail, destroy, uploadPoster: upload.single("poster") };
+module.exports = { store, index, indexById, indexMember, update, deleteDetail, destroy, uploadPoster: upload.single("poster") };

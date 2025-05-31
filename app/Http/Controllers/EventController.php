@@ -56,6 +56,21 @@ class EventController extends Controller
         } 
     }
 
+    public function indexMember(){
+        $user = session('jwt_user');
+        $id = $user['_id'];
+        $index = Http::get($this->apiUrl. '/myEvent/' .$id);
+
+        if($index->successful()){
+            $datas = $index->json();
+            // dd($datas);
+            return view('Guest_Member.myEvent')->with('datas', $datas);
+        } else {
+            $datas = $index->json();
+            return redirect()->back()->withErrors(['error' => $datas['message']]);
+        }
+    }
+
     /**
      * Show the form for creating a new resource.
      */
