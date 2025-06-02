@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Laravel') }}</title>
+    <title>Eventiq</title>
+    <link rel="icon" href="{{ asset('img/logo_eo.png') }}" type="image/png" sizes="64x64">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -383,40 +384,18 @@
                             </a>
                         </li>
                         <li>
-                            <button type="button"
-                                class="flex items-center p-2 w-full text-base font-medium text-blue-900 rounded-lg transition duration-75 group hover:bg-blue-100 dark:text-white dark:hover:bg-blue-700"
-                                aria-controls="dropdown-pages" data-collapse-toggle="dropdown-pages">
-                                <svg class="w-6 h-6 text-blue-700 transition duration-75 dark:text-blue-400 group-hover:text-blue-900 dark:group-hover:text-white"
+                            <a href="{{ route('panitia-event') }}"
+                                class="flex items-center p-2 text-base font-medium text-blue-900 rounded-lg transition duration-75 hover:bg-blue-100 dark:hover:bg-blue-700 dark:text-white group">
+                                <svg class="flex-shrink-0 w-6 h-6 text-blue-700 transition duration-75 dark:text-blue-400 group-hover:text-blue-900 dark:group-hover:text-white"
                                     aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24"
                                     height="24" fill="currentColor" viewBox="0 0 24 24">
                                     <path fill-rule="evenodd"
                                         d="M5 5a1 1 0 0 0 1-1 1 1 0 1 1 2 0 1 1 0 0 0 1 1h1a1 1 0 0 0 1-1 1 1 0 1 1 2 0 1 1 0 0 0 1 1h1a1 1 0 0 0 1-1 1 1 0 1 1 2 0 1 1 0 0 0 1 1 2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a2 2 0 0 1 2-2ZM3 19v-7a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm6.01-6a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm2 0a1 1 0 1 1 2 0 1 1 0 0 1-2 0Zm6 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm-10 4a1 1 0 1 1 2 0 1 1 0 0 1-2 0Zm6 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0Zm2 0a1 1 0 1 1 2 0 1 1 0 0 1-2 0Z"
                                         clip-rule="evenodd" />
                                 </svg>
-                                <span class="flex-1 ml-3 text-left whitespace-nowrap">Event</span>
-                                <svg aria-hidden="true" class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20"
-                                    xmlns="http://www.w3.org/2000/svg">
-                                    <path fill-rule="evenodd"
-                                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                        clip-rule="evenodd"></path>
-                                </svg>
-                            </button>
-                            <ul id="dropdown-pages" class="hidden py-2 space-y-2">
-                                <li>
-                                    <a href="{{ route('panitia-event') }}"
-                                        class="flex items-center p-2 pl-11 w-full text-base font-medium text-blue-900 rounded-lg transition duration-75 group hover:bg-blue-100 dark:text-white dark:hover:bg-blue-700">My
-                                        Event</a>
-                                </li>
-                                <li>
-                                    <a href="#"
-                                        class="flex items-center p-2 pl-11 w-full text-base font-medium text-blue-900 rounded-lg transition duration-75 group hover:bg-blue-100 dark:text-white dark:hover:bg-blue-700">Event
-                                        Registration</a>
-                                </li>
-                                <li>
-                                    <a href="#"
-                                        class="flex items-center p-2 pl-11 w-full text-base font-medium text-blue-900 rounded-lg transition duration-75 group hover:bg-blue-100 dark:text-white dark:hover:bg-blue-700">Cetificates</a>
-                                </li>
-                            </ul>
+
+                                <span class="ml-3">My Event</span>
+                            </a>
                         </li>
                     </ul>
                     <ul class="pt-5 mt-5 space-y-2 border-t border-blue-200 dark:border-blue-700">
@@ -611,6 +590,25 @@
                 position: 'top-end',
                 icon: 'error',
                 title: '{{ session('scan_error') }}',
+                showConfirmButton: false,
+                timer: 2000,
+                timerProgressBar: true,
+                showClass: {
+                    popup: 'animate__animated animate__fadeInDown'
+                },
+                hideClass: {
+                    popup: 'animate__animated animate__fadeOutUp'
+                }
+            });
+        </script>
+    @endif
+    @if (session('errors'))
+        <script>
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'error',
+                title: '{{ session('errors') }}',
                 showConfirmButton: false,
                 timer: 2000,
                 timerProgressBar: true,

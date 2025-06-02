@@ -9,6 +9,7 @@ const uploadPP = require('../middleware/uploadPP')
 const uploadPoster = require('../middleware/uploadPoster')
 const paymentController = require('../controller/paymentController')
 const attendanceController = require('../controller/attendanceController')
+const dashboardController = require('../controller/dashboardController')
 
 router.get('/users', userController.index)
 router.post('/users/create', userController.create)
@@ -36,6 +37,12 @@ router.get('/payments', paymentController.index)
 router.put('/payments/update/:id', paymentController.update)
 router.post('/transactions/payment/:id', paymentController.midtransTransaction)
 
+router.post('/attendance', attendanceController.index)
 router.post('/attendance/scan', attendanceController.store)
+router.post('/attendance/upload/:id', attendanceController.uploadSertif,attendanceController.update)
+
+router.get('/admin/dashboard', dashboardController.indexAdmin)
+router.get('/panitia/dashboard/:id', dashboardController.indexPanitia)
+router.get('/keuangan/dashboard', dashboardController.indexKeuangan)
 
 module.exports = router

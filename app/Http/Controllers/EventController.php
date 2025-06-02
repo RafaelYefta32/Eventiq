@@ -45,6 +45,7 @@ class EventController extends Controller
         $response = Http::get($this->apiUrl . '/events/detail/'. $id);
         $event = $response->json()['event'];
         $panitia = $response->json()['panitia'];
+        $registered = $response->json()['registered'];
 
         // dd($event);
 
@@ -52,7 +53,8 @@ class EventController extends Controller
         if(!$user || ($user && $user['role'] == 'Member')){
             return view('Guest_Member.eventDetail')->with('events', $event)->with('panitia', $panitia);
         } else if($user && $user['role'] == 'Panitia'){
-            return view('panitia.eventDetail')->with('events', $event);
+            // dd($registered);
+            return view('panitia.eventDetail')->with('events', $event)->with('panitia', $panitia)->with('regists', $registered);
         } 
     }
 

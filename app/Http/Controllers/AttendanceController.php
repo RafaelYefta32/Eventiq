@@ -21,6 +21,33 @@ class AttendanceController extends Controller
         
     }
 
+    public function indexSertif(Request $request)
+    {
+        //
+        // dd($request->all());
+        $data = $request->all();
+        // dd($data);
+
+        $index = Http::post($this->apiUrl . '/attendance', [
+            'tipe' => $data['tipe'],
+            'id' => $data['id'],   // id event
+            'id2' => $data['id2'] ?? null, // id event detail
+            'title' => $data['title'],  // title event
+            'title_sesi' => $data['title_sesi'] ?? null,    // title event detail
+        ]);
+
+        if($index->successful()){
+            // dd($index->json());
+            $datas = $index->json();
+            return view('panitia.sertifikat')->with('datas', $datas);
+        } else {
+            dd($index->json());
+            return view('panitia.sertifikat')->with('data', $data);
+        }
+
+        
+    }
+
     /**
      * Show the form for creating a new resource.
      */
@@ -70,7 +97,7 @@ class AttendanceController extends Controller
                     return view('panitia.scan')->with('data', $datas);
                 }
             } else {
-                // session()->flash('scan_error', "QR Code tidak valid");
+                session()->flash('scan_error', "QR Code tidak valid");
                     // Return view with data
                 return view('panitia.scan')->with('data', $datas);
             }
@@ -102,6 +129,23 @@ class AttendanceController extends Controller
     public function update(Request $request, string $id)
     {
         //
+        $data = $request->all();
+        // dd($data, $id);
+
+        $upload = Http::attach('sertif', $request->file('sertifikat')->get(),$request->file('sertifikat')->getClientOriginalName())->withHeaders([
+                'Accept' => 'application/json',
+        ])->post($this->apiUrl . '/attendance/upload/' . $id);
+
+        if($upload->successful()){
+            session()->flash('success', "Berhasil Upload Sertifikat");
+            $datas = $upload->json();
+            return view('panitia.sertifikat')->with('datas', $datas);
+        } else {
+            session()->flash('scan_error', $upload->json()['message']);
+            $datas = $upload->json();
+            dd($datas);
+            return view('panitia.sertifikat')->with('datas', $datas);
+        }
     }
 
     /**

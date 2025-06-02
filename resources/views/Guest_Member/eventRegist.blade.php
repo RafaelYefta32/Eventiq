@@ -118,6 +118,9 @@
 
                         <div class="text-gray-600">Maks Peserta</div>
                         <div>{{ $event['maks_peserta'] }}</div>
+
+                        <div class="text-gray-600">Tipe</div>
+                        <div>{{ $event['tipe'] === 'Sertif Umum' ? 'Sertifikat Umum (Harus hadir Semua Sesi)' : 'Mendapatkan Sertifikat untuk setiap sesi' }}</div>
                     </div>
                     <div class="mt-4 text-right text-blue-600">
                         <a href="{{ route('event-detail', ['id' => $event['_id']]) }}">Lihat Detail</a>
@@ -132,9 +135,14 @@
                             <div class="border-md rounded-md p-4 shadow-lg flex justify-between items-start">
                                 <div>
                                     <label class="flex gap-3 items-start cursor-pointer">
-                                        <input type="checkbox" name="sesi[]" value="{{ $sesi['_id'] }}"
+                                        <input
+                                            type="checkbox"
+                                            name="sesi[]"
+                                            value="{{ $sesi['_id'] }}"
                                             class="mt-1 w-5 h-5 text-blue-600 border-gray-300 rounded"
-                                            @if (old('sesi') && in_array($sesi->id, old('sesi'))) checked @endif>
+                                            @if ($event['tipe'] === 'Sertif Umum') checked disabled
+                                            @elseif (old('sesi') && in_array($sesi->_id, old('sesi'))) checked @endif
+                                        >
                                         <div>
                                             <p class="font-medium text-gray-800">{{ $sesi['title'] }}</p>
                                             <p class="text-sm text-gray-600">

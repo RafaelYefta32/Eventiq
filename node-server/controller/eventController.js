@@ -3,6 +3,7 @@ const Event = require("../model/Event");
 const User = require("../model/User");
 const eventDetail = require("../model/eventDetail");
 const registration = require("../model/Registration");
+const registDetail = require("../model/registDetail");
 // const upload = require("../middleware/uploadPoster");
 const multer = require("multer");
 const fs = require("fs");
@@ -32,7 +33,7 @@ const index = async (req, res) => {
 const indexById = async (req, res) => {
     try {
         const { id } = req.params;
-        
+
         const events = await Event.findById(id);
         if (!events) {
             return res.status(404).json({ message: "Event not found" });
@@ -45,11 +46,31 @@ const indexById = async (req, res) => {
             details,
         };
 
+        // Ambil semua registrasi untuk event ini
+        const regist = await registration.find({ id_event: events._id });
+
+        // Ambil semua user yang terdaftar pada event ini
+        const userIds = regist.map((r) => r.id_user);
+        const users = await User.find({ _id: { $in: userIds } });
+
+        // Gabungkan data registrasi dengan user
+        const registeredUser = regist.map((r) => {
+            const user = users.find(
+                (u) => u._id.toString() === r.id_user.toString()
+            );
+            return {
+                registration: r,
+                user: user,
+            };
+        });
+
         const panitia = await User.findById(events.id_panitia);
- 
+
         res.json({
-            event: eventsWithDetails, 
-            panitia: panitia.name});
+            event: eventsWithDetails,
+            panitia: panitia.name,
+            registered: registeredUser,
+        });
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
@@ -57,27 +78,71 @@ const indexById = async (req, res) => {
 
 const indexMember = async (req, res) => {
     try {
-        const { id } = req.params
-        const registered = await registration.find({ id_user: id, payment_status: "Approved" });
+        const { id } = req.params;
+        const registered = await registration.find({
+            id_user: id,
+            payment_status: "Approved",
+        });
 
         // Ambil semua event yang didaftarkan user
-        const eventIds = registered.map(r => r.id_event);
+        const eventIds = registered.map((r) => r.id_event);
         const events = await Event.find({ _id: { $in: eventIds } });
 
         // Gabungkan data registration dengan event
-        const result = registered.map(reg => {
-            const event = events.find(ev => ev._id.toString() === reg.id_event.toString());
-            return {
-                registration: reg,
-                event: event
-            };
-        });
+        const result = await Promise.all(
+            registered.map(async (reg) => {
+                const event = events.find(
+                    (ev) => ev._id.toString() === reg.id_event.toString()
+                );
+                if (event && event.tipe === "Sertif Per Sesi") {
+                    // Ambil detail event
+                    const details = await eventDetail.find({
+                        id_event: event._id,
+                    });
+                    // Ambil registDetail untuk registration ini
+                    const registDetails = await registDetail.find({
+                        id_regist: reg._id,
+                    });
+                    // Ambil event detail untuk sesi yang didaftarkan user
+                    const detailIds = registDetails.map((rd) => rd.id_event_detail);
+                    // Ambil semua eventDetail yang sesuai
+                    const eventDetails = await eventDetail.find({
+                        _id: { $in: detailIds },
+                    });
+                    // Gabungkan setiap registDetail dengan eventDetail-nya
+                    const registDetailsWithEventDetail = registDetails.map((rd) => {
+                        const detail = eventDetails.find(
+                            (ed) => ed._id.toString() === rd.id_event_detail.toString()
+                        );
+                        return {
+                            ...rd.toObject(),
+                            eventDetail: detail,
+                        };
+                    });
+                    return {
+                        registration: {
+                            ...reg.toObject(),
+                            registDetails: registDetailsWithEventDetail,
+                        },
+                        event: {
+                            ...event.toObject(),
+                            details,
+                        },
+                    };
+                } else {
+                    return {
+                        registration: reg,
+                        event: event,
+                    };
+                }
+            })
+        );
 
         res.status(200).json(result);
     } catch (err) {
         res.status(500).json({
-            message: err.message
-        })
+            message: err.message,
+        });
     }
 };
 
@@ -103,7 +168,8 @@ const store = async (req, res) => {
         });
 
         const sesiInput = req.body.sessions
-            ? JSON.parse(req.body.sessions) : [];
+            ? JSON.parse(req.body.sessions)
+            : [];
 
         const savedEvent = await event.save();
 
@@ -152,18 +218,19 @@ const update = async (req, res) => {
         const { id } = req.params;
         const updateData = req.body;
 
-        const sesi = req.body.sessions
-            ? JSON.parse(req.body.sessions) : [];
+        const sesi = req.body.sessions ? JSON.parse(req.body.sessions) : [];
 
-        const updatedEvent = await Event.findByIdAndUpdate(id, updateData, { new: true });
+        const updatedEvent = await Event.findByIdAndUpdate(id, updateData, {
+            new: true,
+        });
 
         if (req.file) {
             const ext = path.extname(req.file.originalname);
             const filename = `${id}${ext}`;
             const savePath = path.join(
-            __dirname,
-            "../../storage/app/public/poster",
-            filename
+                __dirname,
+                "../../storage/app/public/poster",
+                filename
             );
 
             fs.writeFileSync(savePath, req.file.buffer);
@@ -173,8 +240,8 @@ const update = async (req, res) => {
             await updatedEvent.save();
         }
 
-        for (const s of sesi){
-            if(s._id) {
+        for (const s of sesi) {
+            if (s._id) {
                 await eventDetail.findByIdAndUpdate(s._id, {
                     title: s.title,
                     waktu_mulai: s.waktu_mulai,
@@ -183,7 +250,7 @@ const update = async (req, res) => {
                     speaker: s.speaker,
                     deskripsi: s.deskripsi,
                     require_regist: s.require_regist === "on",
-                })
+                });
             } else {
                 const detail = new eventDetail({
                     id_event: id,
@@ -208,7 +275,7 @@ const update = async (req, res) => {
     } catch (err) {
         return res.status(500).json({ message: err.message });
     }
-}
+};
 
 const destroy = async (req, res) => {
     try {
@@ -220,9 +287,9 @@ const destroy = async (req, res) => {
         const event = await Event.findById(id);
         if (event && event.poster) {
             const posterPath = path.join(
-            __dirname,
-            "../../storage/app/public/poster",
-            event.poster
+                __dirname,
+                "../../storage/app/public/poster",
+                event.poster
             );
             if (fs.existsSync(posterPath)) {
                 fs.unlinkSync(posterPath);
@@ -234,11 +301,8 @@ const destroy = async (req, res) => {
             message: "Event and its details deleted successfully",
             data: deletedEvent,
         });
-
-    } catch (err) {
-
-    }
-}
+    } catch (err) {}
+};
 
 const deleteDetail = async (req, res) => {
     try {
@@ -247,10 +311,21 @@ const deleteDetail = async (req, res) => {
         if (!detail) {
             return res.status(404).json({ message: "Detail not found" });
         }
-        return res.status(200).json({ message: "Event Detail deleted successfully" });
+        return res
+            .status(200)
+            .json({ message: "Event Detail deleted successfully" });
     } catch (err) {
         return res.status(500).json({ message: err.message });
     }
-}
+};
 
-module.exports = { store, index, indexById, indexMember, update, deleteDetail, destroy, uploadPoster: upload.single("poster") };
+module.exports = {
+    store,
+    index,
+    indexById,
+    indexMember,
+    update,
+    deleteDetail,
+    destroy,
+    uploadPoster: upload.single("poster"),
+};

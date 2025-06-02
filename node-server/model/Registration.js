@@ -37,6 +37,10 @@ const registrationSchema = new mongoose.Schema({
         type: String,
         default: null,
     },
+    certificate: {
+        type: String,
+        default: null,
+    },
 })
 
 module.exports = mongoose.model('registration', registrationSchema, 'registrations');

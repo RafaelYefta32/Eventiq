@@ -11,6 +11,10 @@ const registDetailSchema = new mongoose.Schema({
         ref: 'eventDetail',
         required: true,
     },
+    certificate: {
+        type: String,
+        required: true,
+    },
 })
 
 module.exports = mongoose.model('registDetail', registDetailSchema, 'registration_detail');

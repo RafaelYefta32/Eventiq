@@ -52,7 +52,7 @@ const eventSchema = new mongoose.Schema({
     },
     tipe: {
         type: String,
-        default: 'Sertif Biasa',
+        default: 'Sertif Umum',
     },
     id_panitia: {
         type: mongoose.Schema.Types.ObjectId,

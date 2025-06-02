@@ -7,6 +7,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventRegistController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\DashboardController;
 
 
 Route::get('/', [EventController::class, 'index'])->name('home');
@@ -41,9 +42,7 @@ Route::middleware('auth')->group(function(){
 
     Route::middleware(['role:Admin'])->group(function(){
 
-        Route::get('/admin/dashboard', function () {
-            return view('admin.dashboard');
-        })->name('admin-dashboard');
+        Route::get('/admin/dashboard', [DashboardController::class, 'indexAdmin'])->name('admin-dashboard');
 
         Route::get('/admin/user', [UserController::class, 'index'])->name('admin-user');
         
@@ -58,9 +57,7 @@ Route::middleware('auth')->group(function(){
 
     Route::middleware(['role:Panitia'])->group(function(){
 
-        Route::get('/panitia/dashboard', function () {
-            return view('panitia.dashboard');
-        })->name('panitia-dashboard');
+        Route::get('/panitia/dashboard', [DashboardController::class, 'indexPanitia'])->name('panitia-dashboard');
 
         Route::get('/panitia/profile', function(){
             return view('panitia.profile');
@@ -82,17 +79,20 @@ Route::middleware('auth')->group(function(){
 
         Route::delete('/panitia/eventDelete/{idDetail}', [EventController::class, 'destroy'])->name('panitia-event-delete');
 
+
         Route::post('/panitia/scan', [AttendanceController::class, 'index'])->name('panitia-scan');
 
         Route::post('/panitia/scanUpdate', [AttendanceController::class, 'store'])->name('panitia-scan-update');
+
+        Route::post('/panitia/attendance', [AttendanceController::class, 'indexSertif'])->name('panitia-attendance');
+
+        Route::post('/panitia/upload/{id}', [AttendanceController::class, 'update'])->name('panitia-attendance-upload');
         
     });
 
     Route::middleware(['role:Keuangan'])->group(function(){
 
-        Route::get('/keuangan/dashboard', function () {
-            return view('keuangan.dashboard');
-        })->name('keuangan-dashboard');
+        Route::get('/keuangan/dashboard', [DashboardController::class, 'indexKeuangan'])->name('keuangan-dashboard');
 
         Route::get('/keuangan/payment', [TransactionController::class, 'indexPayment'])->name('keuangan-payment');
 
