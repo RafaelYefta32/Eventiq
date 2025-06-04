@@ -11,13 +11,13 @@ const paymentController = require('../controller/paymentController')
 const attendanceController = require('../controller/attendanceController')
 const dashboardController = require('../controller/dashboardController')
 
-router.get('/users', userController.index)
+router.get('/users/:search', userController.index)
 router.post('/users/create', userController.create)
 router.post('/users/update/:id', uploadPP.single('profile_picture'), userController.update)
 router.post('/login', authController.login)
 
 
-router.get('/events', eventController.index)
+router.get('/events/:search', eventController.index)
 router.get('/events/detail/:id', eventController.indexById)
 router.get('/myEvent/:id', eventController.indexMember)
 router.post('/events/add', eventController.uploadPoster, eventController.store)
@@ -37,9 +37,10 @@ router.get('/payments', paymentController.index)
 router.put('/payments/update/:id', paymentController.update)
 router.post('/transactions/payment/:id', paymentController.midtransTransaction)
 
-router.post('/attendance', attendanceController.index)
+router.post('/attendance', attendanceController.indexSertif)
+router.post('/panitia/scan', attendanceController.indexScan)
 router.post('/attendance/scan', attendanceController.store)
-router.post('/attendance/upload/:id', attendanceController.uploadSertif,attendanceController.update)
+router.post('/attendance/upload/:id', attendanceController.uploadSertif, attendanceController.update)
 
 router.get('/admin/dashboard', dashboardController.indexAdmin)
 router.get('/panitia/dashboard/:id', dashboardController.indexPanitia)

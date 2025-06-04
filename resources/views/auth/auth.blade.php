@@ -87,6 +87,10 @@
     </div> --}}
 
     <div class="container shadow-lg">
+        <!-- Header Kembali -->
+        <div>
+            <a href="{{ route('home') }}" class="text-blue-600 hover:underline">&larr; Kembali ke Home</a>
+        </div>
         <input type="checkbox" id="flip" />
         <div class="cover">
             <div class="front">
@@ -106,6 +110,7 @@
                 </div>
             </div>
         </div>
+
         <div class="forms">
             <div class="form-content">
                 <div class="login-form">
@@ -152,8 +157,7 @@
                                 <input type="number" id="phone_number" name="phone_number" placeholder="Enter phone number"
                                     required />
                             </div>
-                            <input type="text" id="role" name="role" value="Member"
-                                hidden />
+                            <input type="text" id="role" name="role" value="Member" hidden />
                             <div class="flex space-x-4">
                                 <div class="input-box flex-1 mr-2">
                                     <i class="fas fa-lock"></i>

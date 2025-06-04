@@ -85,7 +85,8 @@
             </div>
         </div>
     </div> --}}
-    <form action="{{ route('event-regist', [ 'id' => $event['_id'] ]) }}" method="POST" class="flex flex-col md:flex-row gap-6 p-6 max-w-6xl mx-auto mt-20 mb-40">
+    <form action="{{ route('event-regist-store', ['id' => $event['_id']]) }}" method="POST"
+        class="flex flex-col md:flex-row gap-6 p-6 max-w-6xl mx-auto mt-20 mb-40">
         @csrf
 
         @php
@@ -120,7 +121,9 @@
                         <div>{{ $event['maks_peserta'] }}</div>
 
                         <div class="text-gray-600">Tipe</div>
-                        <div>{{ $event['tipe'] === 'Sertif Umum' ? 'Sertifikat Umum (Harus hadir Semua Sesi)' : 'Mendapatkan Sertifikat untuk setiap sesi' }}</div>
+                        <div>
+                            {{ $event['tipe'] === 'Sertif Umum' ? 'Sertifikat Umum (Harus hadir Semua Sesi)' : 'Mendapatkan Sertifikat untuk setiap sesi' }}
+                        </div>
                     </div>
                     <div class="mt-4 text-right text-blue-600">
                         <a href="{{ route('event-detail', ['id' => $event['_id']]) }}">Lihat Detail</a>
@@ -129,20 +132,20 @@
 
                 @if ($event['details'] != null)
                     <h2 class="text-lg font-semibold mb-4">Pilih Sesi</h2>
-
+                    {{-- {{ dd($event) }} --}}
                     <div class="space-y-4">
                         @foreach ($event['details'] as $sesi)
                             <div class="border-md rounded-md p-4 shadow-lg flex justify-between items-start">
                                 <div>
                                     <label class="flex gap-3 items-start cursor-pointer">
-                                        <input
-                                            type="checkbox"
-                                            name="sesi[]"
-                                            value="{{ $sesi['_id'] }}"
+                                        <input type="checkbox" name="sesi[]" value="{{ $sesi['_id'] }}"
                                             class="mt-1 w-5 h-5 text-blue-600 border-gray-300 rounded"
                                             @if ($event['tipe'] === 'Sertif Umum') checked disabled
-                                            @elseif (old('sesi') && in_array($sesi->_id, old('sesi'))) checked @endif
-                                        >
+                                            @elseif (old('sesi') && in_array($sesi->_id, old('sesi'))) checked @endif>
+                                        {{-- Tambahkan hidden input agar tetap terkirim saat checkbox disabled --}}
+                                        @if ($event['tipe'] === 'Sertif Umum')
+                                            <input type="hidden" name="sesi[]" value="{{ $sesi['_id'] }}">
+                                        @endif
                                         <div>
                                             <p class="font-medium text-gray-800">{{ $sesi['title'] }}</p>
                                             <p class="text-sm text-gray-600">

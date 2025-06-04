@@ -1,6 +1,11 @@
 @extends('layouts.layout')
 
 @section('content')
+    @if (session('data'))
+        @php
+            session()->forget('data');
+        @endphp
+    @endif
     <main class="flex-1 overflow-y-auto p-6">
         <!-- Header Kembali -->
         <div class="mb-6">
@@ -84,7 +89,7 @@
                     </a>
 
                     {{-- attendance --}}
-                    @if ((count($events['details']) > 0) && ($events['tipe'] == "Sertif Per Sesi"))
+                    @if (count($events['details']) > 0 && $events['tipe'] == 'Sertif Per Sesi')
                         <button class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700"
                             data-modal-target="attendModal" data-modal-toggle="attendModal">Attendance</button>
                     @else
@@ -98,10 +103,10 @@
                                 class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">Attendance</button>
                         </form>
                     @endif
-
+                    {{-- {{dd($events)}} --}}
                     {{-- scan --}}
                     @if (\Carbon\Carbon::now()->setTimezone('Asia/Jakarta')->lt(\Carbon\Carbon::parse($events['tanggal_mulai'])))
-                        @if (count($events['details']) > 0)
+                        @if (count($events['details']) > 0 || $events['tipe'] == 'Sertif Per Sesi')
                             <button class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700"
                                 data-modal-target="scanModal" data-modal-toggle="scanModal">Scan
                                 Kehadiran</button>
@@ -178,7 +183,8 @@
                                                 WIB)
                                             </label>
                                         </div>
-                                        <input type="text" name="tipe" value="Sesi" hidden>
+                                        <input type="text" name="tipe"
+                                            value="{{ $events['tipe'] == 'Sertif Umum' ? 'Event Sesi' : 'Sesi' }}" hidden>
                                         <input type="text" name="id" value="{{ $events['_id'] }}" hidden>
                                         <input type="text" name="title" value="{{ $events['title'] }}" hidden>
                                         <input type="text" name="title_sesi" value="{{ $session['title'] }}" hidden>
@@ -245,7 +251,7 @@
                             @csrf
                             <fieldset>
                                 <legend class="mb-2 font-semibold leading-none text-gray-900 dark:text-white">Pilih Sesi
-                                    untuk Scan Kehadiran</legend>
+                                    untuk Daftar Kehadiran</legend>
                                 <div class="space-y-2">
                                     @foreach ($events['details'] as $session)
                                         <div class="flex items-center">
@@ -270,15 +276,7 @@
                                 <div class="flex items-center space-x-3 sm:space-x-4">
                                     <button type="submit"
                                         class="text-white inline-flex items-center bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-primary-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-primary-600 dark:hover:bg-primary-700 dark:focus:ring-primary-800">
-                                        <svg class="mr-1 -ml-1 w-5 h-5" aria-hidden="true"
-                                            xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                            fill="none" viewBox="0 0 24 24">
-                                            <path stroke="currentColor" stroke-linejoin="round" stroke-width="2"
-                                                d="M4 18V8a1 1 0 0 1 1-1h1.5l1.707-1.707A1 1 0 0 1 8.914 5h6.172a1 1 0 0 1 .707.293L17.5 7H19a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1Z" />
-                                            <path stroke="currentColor" stroke-linejoin="round" stroke-width="2"
-                                                d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                                        </svg>
-                                        Scan
+                                        Pilih
                                     </button>
                                 </div>
                             </div>

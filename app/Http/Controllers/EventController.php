@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Pagination\LengthAwarePaginator;
+use MongoDB\Builder\Search;
 
 class EventController extends Controller
 {
@@ -12,16 +13,20 @@ class EventController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         //
-        $response = Http::get($this->apiUrl . '/events');
+        $search = $request->input('search');
+        if (empty($search)) {
+            $search = "all";
+        }
+        $response = Http::get($this->apiUrl . '/events/'. $search);
         $events = $response->json();
         // dd($events);
 
         // Manual pagination
         $currentPage = request()->get('page', 1);
-        $perPage = 4;
+        $perPage = 9;
         $offset = ($currentPage - 1) * $perPage;
         $items = array_slice($events, $offset, $perPage);
 
@@ -70,6 +75,44 @@ class EventController extends Controller
         } else {
             $datas = $index->json();
             return redirect()->back()->withErrors(['error' => $datas['message']]);
+        }
+    }
+
+    public function indexEvent(Request $request, string $search)
+    {
+
+        if ($search == 'all'){
+            $response = Http::get($this->apiUrl . '/events/' . $search);
+            $events = $response->json();
+            // dd($events);
+
+            // Manual pagination
+            $currentPage = request()->get('page', 1);
+            $perPage = 9;
+            $offset = ($currentPage - 1) * $perPage;
+            $items = array_slice($events, $offset, $perPage);
+
+            $paginatedEvents = new LengthAwarePaginator(
+                $items,
+                count($events),
+                $perPage,
+                $currentPage,
+                ['path' => request()->url(), 'query' => request()->query()]
+            );
+
+            $user = session('jwt_user');
+            if(!$user || ($user && $user['role'] == 'Member')){
+                return view('Guest_Member.events')->with('events', $paginatedEvents);
+            }
+        } else {
+            $response = Http::withToken(session('jwt_token'))->get($this->apiUrl . '/events/' . $request->input('search'));
+            $events = $response->json();
+            // dd($events);
+
+            $user = session('jwt_user');
+            if(!$user || ($user && $user['role'] == 'Member')){
+                return view('Guest_Member.events')->with('events', $events);
+            }
         }
     }
 

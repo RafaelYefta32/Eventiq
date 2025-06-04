@@ -1,7 +1,7 @@
-const express = require('express');
-const User = require('../model/User');
-const bcrypt = require('bcrypt');
-const path = require('path');
+const express = require("express");
+const User = require("../model/User");
+const bcrypt = require("bcrypt");
+const path = require("path");
 
 // CREATE
 // router.post('/users', async (req, res) => {
@@ -11,37 +11,56 @@ const path = require('path');
 // });
 
 const index = async (req, res) => {
-  const users = await User.find();
-  res.json(users);
+    try {
+        const { search } = req.params;
+
+        if (search == "all") {
+            const users = await User.find();
+            res.json(users);
+        } else {
+            const users = await User.find({
+                $or: [
+                    { name: { $regex: search, $options: "i" } },
+                    { email: { $regex: search, $options: "i" } },
+                    { role: { $regex: search, $options: "i" } },
+                ],
+            });
+            res.json(users);
+        }
+    } catch (err) {
+        res.status(500).json({
+            message: err.message,
+        });
+    }
 };
 
 const create = async (req, res) => {
-  const { password, email, ...rest } = req.body;
+    const { password, email, ...rest } = req.body;
 
-  // Check if email already exists
-  const existingUser = await User.findOne({ email });
-  if (existingUser) {
-    return res.status(400).json({ message: 'Email already in use' });
-  }
+    // Check if email already exists
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+        return res.status(400).json({ message: "Email already in use" });
+    }
 
-  const hashedPassword = await bcrypt.hash(password, 10);
-  const user = new User({ ...rest, email, password: hashedPassword });
-  await user.save();
-  res.status(201).json(user);
-}
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const user = new User({ ...rest, email, password: hashedPassword });
+    await user.save();
+    res.status(201).json(user);
+};
 
 const update = async (req, res) => {
-  try {
+    try {
         const { id } = req.params;
         const { password, email, ...rest } = req.body;
         const updateData = { ...rest };
 
         const existingUser = await User.findOne({ email });
         if (existingUser && existingUser._id.toString() !== id) {
-            return res.status(400).json({ message: 'Email already in use' });
+            return res.status(400).json({ message: "Email already in use" });
         }
 
-        if (password && password.trim() !== '') {
+        if (password && password.trim() !== "") {
             updateData.password = await bcrypt.hash(password, 10);
         }
 
@@ -50,8 +69,10 @@ const update = async (req, res) => {
             updateData.profile_picture = `${id}${ext}`;
         }
 
-        const user = await User.findByIdAndUpdate(id, updateData, { new: true });
-        if (!user) return res.status(404).json({ message: 'User not found' });
+        const user = await User.findByIdAndUpdate(id, updateData, {
+            new: true,
+        });
+        if (!user) return res.status(404).json({ message: "User not found" });
 
         return res.status(200).json({ user });
     } catch (err) {
@@ -59,4 +80,4 @@ const update = async (req, res) => {
     }
 };
 
-module.exports = {create, index, update}
+module.exports = { create, index, update };

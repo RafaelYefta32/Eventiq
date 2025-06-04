@@ -41,6 +41,7 @@ class EventRegistController extends Controller
     public function store(Request $request, string $id)
     {
         $data = $request->all();
+        // dd($data);
         $user = session('jwt_user');
 
         // dd($data['sesi']);

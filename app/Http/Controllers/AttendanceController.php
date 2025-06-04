@@ -15,9 +15,36 @@ class AttendanceController extends Controller
     {
         //
         // dd($request->all());
-        $data = $request->all();
+        // Ambil dari session jika ada, fallback ke request jika tidak
+        $data = session('data') ?? $request->all();
         // dd($data);
-        return view('panitia.scan')->with('data', $data);
+        // Cegah proses jika tidak ada data sama sekali
+        if (empty($data)) {
+            return view('panitia.scan')
+                ->with('data', [])
+                ->with('scan_error', session('scan_error'));
+        }
+
+        // Kirim request ke backend API
+        $index = Http::post($this->apiUrl . '/panitia/scan', [
+            'tipe' => $data['tipe'] ?? null,
+            'id' => $data['id'] ?? null,
+            'id2' => $data['id2'] ?? null,
+            'title' => $data['title'] ?? null,
+            'title_sesi' => $data['title_sesi'] ?? null,
+        ]);
+
+        if ($index->successful()) {
+            $datas = $index->json();
+            return view('panitia.scan')
+                ->with('data', $datas)
+                ->with('success', session('success'));
+        }
+
+        // dd(session('scan_error'));
+        return view('panitia.scan')
+            ->with('data', $data)
+            ->with('scan_error', session('scan_error') ?? 'Terjadi kesalahan');
         
     }
 
@@ -62,11 +89,12 @@ class AttendanceController extends Controller
     public function store(Request $request)
     {
         //
-        // dd($request->all());
-        try {
             $qrData = json_decode($request->input('qr_code'), true);  // decode JSON string jadi array
             $datas = json_decode($request->input('datas'), true);
             // dd($datas, $qrData);
+            $user = session('jwt_user');
+            // dd($user['_id']);
+
             // Validasi
             if (!isset($qrData['registration_id'])) {
                 return response()->json(['error' => 'Invalid QR data'], 400);
@@ -76,6 +104,7 @@ class AttendanceController extends Controller
                 // Pastikan semua key yang dibutuhkan ada, jika tidak, beri nilai default atau error
                 $store = Http::post($this->apiUrl.'/attendance/scan', [
                     'tipe' => $datas['tipe'],
+                    'id_panitia' => $user['_id'],
                     'id' => $datas['id'],   // id event
                     'id2' => $datas['id2'] ?? null, // id event detail
                     'id_regist' => $qrData['registration_id'],
@@ -85,26 +114,33 @@ class AttendanceController extends Controller
                     'title_sesi' => $datas['title_sesi'] ?? null,
                 ]);
                 
-    
                 if($store->successful()){
                     // Set session flash message for success
-                    session()->flash('success', "Berhasil Melakukan Scan");
-                    // Return view with data
-                    return view('panitia.scan')->with('data', $datas);
+                    // session()->flash('success', "Berhasil Melakukan Scan");
+                    // // Return view with data
+                    $data = $store->json();
+                    // return view('panitia.scan')->with('data', $data)->with('success', "Berhasil Melakukan Scan");
+                    session()->flash('success', 'Berhasil Melakukan Scan');
+                    session()->put('data', $data);
+                    // dd($data);
+
+                    return redirect()->route('panitia-scan');
                 } else {
                     session()->flash('scan_error', $store->json()["message"]);
                     // Return view with data
-                    return view('panitia.scan')->with('data', $datas);
+                    $data = $store->json()['data'];
+                    session()->put('data', $data);
+                    // dd($data);
+                    return redirect()->route('panitia-scan');
                 }
             } else {
                 session()->flash('scan_error', "QR Code tidak valid");
+                
+                session()->flash('data', $datas);
                     // Return view with data
-                return view('panitia.scan')->with('data', $datas);
+                return redirect()->back();
             }
-
-        } catch (\Exception $e) {
-            return response()->json(['error' => $e->getMessage()], 500);
-        }
+  
     }
 
     /**
@@ -139,6 +175,7 @@ class AttendanceController extends Controller
         if($upload->successful()){
             session()->flash('success', "Berhasil Upload Sertifikat");
             $datas = $upload->json();
+            // dd($datas);
             return view('panitia.sertifikat')->with('datas', $datas);
         } else {
             session()->flash('scan_error', $upload->json()['message']);

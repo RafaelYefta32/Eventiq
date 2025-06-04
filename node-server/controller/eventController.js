@@ -13,18 +13,46 @@ const upload = multer({ storage: multer.memoryStorage() });
 
 const index = async (req, res) => {
     try {
-        const events = await Event.find();
-        // Fetch event details for each event
-        const eventsWithDetails = await Promise.all(
-            events.map(async (event) => {
-                const details = await eventDetail.find({ id_event: event._id });
-                return {
-                    ...event.toObject(),
-                    details,
-                };
-            })
-        );
-        res.json(eventsWithDetails);
+        const { search } = req.params;
+        // console.log(search)
+        if (search == "all") {
+            const events = await Event.find({ status: "Open" });
+            // Fetch event details for each event
+            const eventsWithDetails = await Promise.all(
+                events.map(async (event) => {
+                    const details = await eventDetail.find({
+                        id_event: event._id,
+                    });
+                    return {
+                        ...event.toObject(),
+                        details,
+                    };
+                })
+            );
+            res.json(eventsWithDetails);
+        } else {
+            console.log(search)
+            const events = await Event.find({
+                $or: [
+                    { title: { $regex: search, $options: "i" } },
+                    { lokasi: { $regex: search, $options: "i" } },
+                ],
+            });
+
+            const eventsWithDetails = await Promise.all(
+                events.map(async (event) => {
+                    const details = await eventDetail.find({
+                        id_event: event._id,
+                    });
+                    return {
+                        ...event.toObject(),
+                        details,
+                    };
+                })
+            );
+
+            res.json(eventsWithDetails);
+        }
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
@@ -104,21 +132,27 @@ const indexMember = async (req, res) => {
                         id_regist: reg._id,
                     });
                     // Ambil event detail untuk sesi yang didaftarkan user
-                    const detailIds = registDetails.map((rd) => rd.id_event_detail);
+                    const detailIds = registDetails.map(
+                        (rd) => rd.id_event_detail
+                    );
                     // Ambil semua eventDetail yang sesuai
                     const eventDetails = await eventDetail.find({
                         _id: { $in: detailIds },
                     });
                     // Gabungkan setiap registDetail dengan eventDetail-nya
-                    const registDetailsWithEventDetail = registDetails.map((rd) => {
-                        const detail = eventDetails.find(
-                            (ed) => ed._id.toString() === rd.id_event_detail.toString()
-                        );
-                        return {
-                            ...rd.toObject(),
-                            eventDetail: detail,
-                        };
-                    });
+                    const registDetailsWithEventDetail = registDetails.map(
+                        (rd) => {
+                            const detail = eventDetails.find(
+                                (ed) =>
+                                    ed._id.toString() ===
+                                    rd.id_event_detail.toString()
+                            );
+                            return {
+                                ...rd.toObject(),
+                                eventDetail: detail,
+                            };
+                        }
+                    );
                     return {
                         registration: {
                             ...reg.toObject(),

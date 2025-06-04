@@ -17,74 +17,90 @@
 
         <!-- Content: Upcoming Events -->
         <div id="content-upcoming" class="tab-content">
-            {{-- jika tidak ada event mendatang --}}
-            {{-- <div class="flex flex-col items-center justify-center text-center py-20">
-                <img src="https://cdn-icons-png.flaticon.com/512/2840/2840239.png" alt="Tiket Kosong"
-                    class="w-32 h-32 mb-6 opacity-80" />
-                <h2 class="text-xl font-bold">Belum Ada Tiket</h2>
-                <p class="text-gray-500 mt-2">Tiket Anda untuk acara mendatang akan ditampilkan di sini.</p>
-            </div> --}}
-            {{-- jika ada event mendatang --}}
-            <div class="border rounded-md overflow-hidden shadow-sm">
-                @foreach ($datas as $data)
-                    @if (\Carbon\Carbon::now()->setTimezone('Asia/Jakarta')->lt(\Carbon\Carbon::parse($data['event']['tanggal_mulai'])))
-                        <div class="flex flex-col md:flex-row items-start gap-4 p-4 bg-gray-100">
-                            <!-- Thumbnail Tiket -->
-                            <img src="{{ asset('/storage/poster/' . $data['event']['poster']) }}" alt="Tiket"
-                                class="w-40 h-40 object-cover border" />
+            @php
+                $hasFutEvent = false;
+                foreach ($datas as $data) {
+                    if (
+                        \Carbon\Carbon::now()
+                            ->setTimezone('Asia/Jakarta')
+                            ->lt(\Carbon\Carbon::parse($data['event']['tanggal_mulai']))
+                    ) {
+                        $hasFutEvent = true;
+                        break;
+                    }
+                }
+            @endphp
+            @if ($hasFutEvent)
+                {{-- jika ada event mendatang --}}
+                <div class="border rounded-md overflow-hidden shadow-sm">
+                    @foreach ($datas as $data)
+                        @if (\Carbon\Carbon::now()->setTimezone('Asia/Jakarta')->lt(\Carbon\Carbon::parse($data['event']['tanggal_mulai'])))
+                            <div class="flex flex-col md:flex-row items-start gap-4 p-4 bg-gray-100">
+                                <!-- Thumbnail Tiket -->
+                                <img src="{{ asset('/storage/poster/' . $data['event']['poster']) }}" alt="Tiket"
+                                    class="w-40 h-40 object-cover border" />
 
-                            <!-- Info Transaksi -->
-                            <div class="flex flex-col w-full gap-10 h-full min-h-full">
-                                <div>
-                                    <h2 class="font-semibold text-lg">
-                                        {{ $data['event']['title'] }}
-                                    </h2>
-                                    <p class="flex items-center text-orange-500 mt-1">
-                                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" stroke-width="2"
-                                            viewBox="0 0 24 24">
-                                            <path d="M12 8v4l3 3" />
-                                            <circle cx="12" cy="12" r="10" />
-                                        </svg>
-                                        {{ intval(floor(\Carbon\Carbon::now()->setTimezone('Asia/Jakarta')->diffInDays(\Carbon\Carbon::parse($data['event']['tanggal_mulai']), false))) }}
-                                        days to go
-                                    </p>
-                                </div>
-                                <div class="flex flex-col md:flex-row w-full items-start md:items-end gap-4">
-                                    <div class="flex-1 space-y-1">
-                                        <p><span class="font-bold">Tanggal :</span>
-                                            <br>{{ \Carbon\Carbon::parse($data['event']['tanggal_mulai'])->translatedFormat('d F Y, H.i') }}
-                                            WIB -
-                                            {{ \Carbon\Carbon::parse($data['event']['tanggal_selesai'])->translatedFormat('d F Y, H.i') }}
-                                            WIB
+                                <!-- Info Transaksi -->
+                                <div class="flex flex-col w-full gap-10 h-full min-h-full">
+                                    <div>
+                                        <h2 class="font-semibold text-lg">
+                                            {{ $data['event']['title'] }}
+                                        </h2>
+                                        <p class="flex items-center text-orange-500 mt-1">
+                                            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" stroke-width="2"
+                                                viewBox="0 0 24 24">
+                                                <path d="M12 8v4l3 3" />
+                                                <circle cx="12" cy="12" r="10" />
+                                            </svg>
+                                            {{ intval(floor(\Carbon\Carbon::now()->setTimezone('Asia/Jakarta')->diffInDays(\Carbon\Carbon::parse($data['event']['tanggal_mulai']), false))) }}
+                                            days to go
                                         </p>
                                     </div>
-                                    <div class="flex-1 space-y-1">
-                                        <p><span class="font-bold">Lokasi:</span><br> {{ $data['event']['lokasi'] }}</p>
-                                    </div>
+                                    <div class="flex flex-col md:flex-row w-full items-start md:items-end gap-4">
+                                        <div class="flex-1 space-y-1">
+                                            <p><span class="font-bold">Tanggal :</span>
+                                                <br>{{ \Carbon\Carbon::parse($data['event']['tanggal_mulai'])->translatedFormat('d F Y, H.i') }}
+                                                WIB -
+                                                {{ \Carbon\Carbon::parse($data['event']['tanggal_selesai'])->translatedFormat('d F Y, H.i') }}
+                                                WIB
+                                            </p>
+                                        </div>
+                                        <div class="flex-1 space-y-1">
+                                            <p><span class="font-bold">Lokasi:</span><br> {{ $data['event']['lokasi'] }}</p>
+                                        </div>
 
-                                    <!-- Tombol Detail -->
-                                    <div class="md:ml-6 flex flex-col md:flex-row gap-2 md:gap-4">
-                                        <a href="{{ $data['registration']['qrcode'] }}" download
-                                            class="bg-green-100 text-green-700 px-3 py-2 rounded-md font-medium hover:bg-green-200 flex items-center gap-2 text-sm w-full md:w-auto justify-center">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
-                                                viewBox="0 0 24 24" stroke="currentColor">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                    d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
-                                            </svg>
-                                            Download QR Code
-                                        </a>
-                                        <a href="{{ route('event-detail', ['id' => $data['event']['_id']]) }}"
-                                            class="bg-blue-100 text-blue-700 px-4 py-2 rounded-md font-medium hover:bg-blue-200 w-full md:w-auto text-center">
-                                            Lihat Detail
-                                        </a>
+                                        <!-- Tombol Detail -->
+                                        <div class="md:ml-6 flex flex-col md:flex-row gap-2 md:gap-4">
+                                            <a href="{{ $data['registration']['qrcode'] }}" download
+                                                class="bg-green-100 text-green-700 px-3 py-2 rounded-md font-medium hover:bg-green-200 flex items-center gap-2 text-sm w-full md:w-auto justify-center">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
+                                                    viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                        d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+                                                </svg>
+                                                Download QR Code
+                                            </a>
+                                            <a href="{{ route('event-detail', ['id' => $data['event']['_id']]) }}"
+                                                class="bg-blue-100 text-blue-700 px-4 py-2 rounded-md font-medium hover:bg-blue-200 w-full md:w-auto text-center">
+                                                Lihat Detail
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
 
-                        </div>
-                    @endif
-                @endforeach
-            </div>
+                            </div>
+                        @endif
+                    @endforeach
+                </div>
+            @else
+                <div class="flex flex-col items-center justify-center text-center py-20">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2840/2840239.png" alt="Tiket Kosong"
+                        class="w-32 h-32 mb-6 opacity-80" />
+                    <h2 class="text-xl font-bold">Belum Ada Event</h2>
+                    <p class="text-gray-500 mt-2">Event mendatang akan ditampilkan di sini.</p>
+                </div>
+            @endif
+
 
         </div>
 
@@ -257,7 +273,7 @@
                     <img src="https://cdn-icons-png.flaticon.com/512/4076/4076549.png" alt="Tiket Berlalu"
                         class="w-32 h-32 mb-6 opacity-80" />
                     <h2 class="text-xl font-bold">Tidak Ada Riwayat</h2>
-                    <p class="text-gray-500 mt-2">Tiket untuk acara yang telah berlalu akan ditampilkan di sini.</p>
+                    <p class="text-gray-500 mt-2">Acara yang telah berlalu akan ditampilkan di sini.</p>
                 </div>
             @endif
 

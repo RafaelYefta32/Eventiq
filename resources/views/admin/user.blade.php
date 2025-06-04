@@ -7,7 +7,7 @@
             <div class="relative bg-white shadow-md dark:bg-gray-800 sm:rounded-lg">
                 <div class="flex flex-col items-center justify-between p-4 space-y-3 md:flex-row md:space-y-0 md:space-x-4">
                     <div class="w-full md:w-1/2">
-                        <form class="flex items-center">
+                        <form class="flex items-center" method="GET" action="{{ route('admin-user', ["search" => "user"]) }}">
                             <label for="simple-search" class="sr-only">Search</label>
                             <div class="relative w-full">
                                 <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -18,9 +18,9 @@
                                             clip-rule="evenodd" />
                                     </svg>
                                 </div>
-                                <input type="text" id="simple-search"
+                                <input type="text" id="search"
                                     class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full pl-10 dark:bg-gray-700 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                    placeholder="Search by nik, nama or jurusan" autocomplete="off" name="search"
+                                    placeholder="Search by name or email..."  name="search"
                                     required="">
                             </div>
                             <div>
@@ -32,27 +32,27 @@
                     </div>
                     <div
                         class="flex flex-col items-stretch justify-end flex-shrink-0 w-full space-y-2 md:w-auto md:flex-row md:space-y-0 md:items-center md:space-x-3">
-                        <form class="flex items-center w-full space-x-3 md:w-auto">
-                            <select name="status" onchange="this.form.submit()"
+                        <form class="flex items-center w-full space-x-3 md:w-auto" method="GET" action="{{ route('admin-user', ["search" => "status"]) }}">
+                            <select name="search" onchange="this.form.submit()"
                                 class="flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-gray-900 bg-gray-50 border border-gray-300 rounded-lg md:w-auto focus:outline-none hover:bg-gray-100 hover:text-gray-700 focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-600 dark:bg-gray-700 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-600">
                                 <option value="" disabled selected>Status</option>
-                                <option value="All">All</option>
-                                <option value="Aktif">Aktif</option>
-                                <option value="Tidak Aktif">Tidak Aktif</option>
+                                <option value="all">All</option>
+                                <option value="Active">Aktif</option>
+                                <option value="Inactive">Tidak Aktif</option>
                             </select>
                         </form>
                     </div>
                     <div
                         class="flex flex-col items-stretch justify-end flex-shrink-0 w-full space-y-2 md:w-auto md:flex-row md:space-y-0 md:items-center md:space-x-3">
-                        <form class="flex items-center w-full space-x-3 md:w-auto">
-                            <select name="role" onchange="this.form.submit()"
+                        <form class="flex items-center w-full space-x-3 md:w-auto" method="GET" action="{{ route('admin-user', ["search" => "role"]) }}">
+                            <select name="search" onchange="this.form.submit()"
                                 class="flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-gray-900 bg-gray-50 border border-gray-300 rounded-lg md:w-auto focus:outline-none hover:bg-gray-100 hover:text-gray-700 focus:ring-2 focus:ring-primary-500 dark:focus:ring-primary-600 dark:bg-gray-700 dark:text-gray-400 dark:border-gray-600 dark:hover:text-white dark:hover:bg-gray-600">
                                 <option value="" disabled selected>Role</option>
-                                <option value="All">All</option>
-                                <option value=4>Mahasiswa</option>
-                                <option value=3>Kaprodi</option>
-                                <option value=2>MO</option>
-                                <option value=1>Admin</option>
+                                <option value="all">All</option>
+                                <option value="Admin">Admin</option>
+                                <option value="Keuangan">Keuangan</option>
+                                <option value="Panitia">Panitia</option>
+                                <option value="Member">Member</option>
                             </select>
                         </form>
                         <button id="defaultModalButton" data-modal-target="createModal" data-modal-toggle="createModal"
@@ -479,7 +479,6 @@
     </style>
 @endsection
 
-@section('ExtraJS')
 @section('ExtraJS')
     <script>
         function updateFileName(input) {

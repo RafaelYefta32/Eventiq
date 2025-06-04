@@ -17,7 +17,7 @@
                 join your favorite events.
             </p>
             <div class="flex flex-col mb-8 lg:mb-16 space-y-4 sm:flex-row sm:justify-center sm:space-y-0 sm:space-x-4">
-                <a href="#"
+                <a href="{{ route('events', ['search' => "all"]) }}"
                     class="inline-flex justify-center items-center py-3 px-4 text-base font-medium text-center text-white rounded-lg border border-white hover:bg-white hover:text-blue-700 focus:ring-4 focus:ring-gray-200 dark:text-gray-100 dark:border-gray-100 dark:hover:bg-gray-100 dark:hover:text-gray-900 dark:focus:ring-gray-700 backdrop-blur-sm">
                     Browse Events
                 </a>
@@ -83,7 +83,7 @@
 
                 @foreach ($events as $event)
                     <!-- Card 1 -->
-                    <div class="bg-white rounded-lg shadow overflow-hidden border">
+                    <div class="bg-white rounded-lg shadow overflow-hidden border" data-aos="zoom-in-up">
                         <a href="{{ route('event-detail',['id' => $event['_id']]) }}">
                             <img src="{{ asset('/storage/poster/' . $event['poster']) }}"
                                 class="w-full aspect-[4/3] object-contain" />

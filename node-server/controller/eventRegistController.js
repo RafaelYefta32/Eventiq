@@ -55,6 +55,7 @@ const store = async (req, res) => {
                     id_regist: registered._id,
                     id_event_detail: sesi,
                     qrcode: null,
+                    certificate: null,
                 };
 
                 const registeredDetail = new registDetail(registDetailData);

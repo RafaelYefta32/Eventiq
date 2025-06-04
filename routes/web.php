@@ -14,6 +14,7 @@ Route::get('/', [EventController::class, 'index'])->name('home');
 
 Route::get('/event-detail/{id}', [EventController::class, 'indexDetail'])->name('event-detail');
 
+Route::get('/events/{search}', [EventController::class, 'indexEvent'])->name('events');
 
 Route::middleware('auth')->group(function(){
     Route::middleware(['role:Member'])->group(function(){
@@ -34,7 +35,7 @@ Route::middleware('auth')->group(function(){
 
         Route::get('/event/regist/{id}', [EventRegistController::class, 'create'])->name('event-regist');
 
-        Route::post('/event/regist/{id}', [EventRegistController::class, 'store'])->name('event-regist');
+        Route::post('/event/regist/{id}', [EventRegistController::class, 'store'])->name('event-regist-store');
 
         Route::put('/event/regist/{id}', [EventRegistController::class, 'update'])->name('event-regist-update');
 
@@ -44,7 +45,7 @@ Route::middleware('auth')->group(function(){
 
         Route::get('/admin/dashboard', [DashboardController::class, 'indexAdmin'])->name('admin-dashboard');
 
-        Route::get('/admin/user', [UserController::class, 'index'])->name('admin-user');
+        Route::get('/admin/user/{search}', [UserController::class, 'index'])->name('admin-user');
         
         Route::post('/admin/user', [UserController::class, 'store'])->name('admin-user-create');
         Route::put('/admin/user/{user}', [UserController::class, 'update'])->name('admin-user-edit');
@@ -80,6 +81,7 @@ Route::middleware('auth')->group(function(){
         Route::delete('/panitia/eventDelete/{idDetail}', [EventController::class, 'destroy'])->name('panitia-event-delete');
 
 
+        Route::get('/panitia/scan', [AttendanceController::class, 'index'])->name('panitia-scan');
         Route::post('/panitia/scan', [AttendanceController::class, 'index'])->name('panitia-scan');
 
         Route::post('/panitia/scanUpdate', [AttendanceController::class, 'store'])->name('panitia-scan-update');

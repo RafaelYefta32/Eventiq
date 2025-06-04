@@ -300,7 +300,7 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('admin-user') }}"
+                            <a href="{{ route('admin-user', ["search" => "all"]) }}"
                                 class="flex items-center p-2 text-base font-medium text-blue-900 rounded-lg dark:text-white hover:bg-blue-100 dark:hover:bg-blue-700 group">
                                 <svg class="w-6 h-6 text-blue-700 transition duration-75 dark:text-blue-400 group-hover:text-blue-900 dark:group-hover:text-white"
                                     aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="24"

@@ -11,11 +11,12 @@ const path = require("path");
 const multer = require("multer");
 const upload = multer({ storage: multer.memoryStorage() });
 
-const index = async (req, res) => {
+const indexSertif = async (req, res) => {
     try {
         const body = req.body;
-
         if (body.tipe == "Sesi" && body.id2 != null) {
+            const evDet = await eventDetail.findById(body.id2);
+            console.log(evDet.title);
             const registDetailList = await registDetail.find({
                 id_event_detail: body.id2,
             });
@@ -32,10 +33,8 @@ const index = async (req, res) => {
                         );
                         const user = await User.findById(registrations.id_user);
 
-                        // Status upload sertifikat: true jika attendance ada dan field certificate ada
-                        const canUploadSertif = !!(
-                            attendances && attendances.certificate
-                        );
+                        // Status upload sertifikat: true jika attendance ada
+                        const canUploadSertif = !!attendances;
 
                         return {
                             registration: regist?.toObject?.() || regist,
@@ -50,7 +49,7 @@ const index = async (req, res) => {
 
             res.status(200).json({
                 title: body.title,
-                title_sesi: body.title_sesi,
+                title_sesi: evDet.title,
                 attendance: registrationsWithDetails,
             });
         } else {
@@ -117,18 +116,57 @@ const index = async (req, res) => {
     }
 };
 
-const store = async (req, res) => {
+const indexScan = async (req, res) => {
     try {
         const body = req.body;
+        console.log(body);
+        if (body.id2 && body.id2 != null) {
+            const evDet = await eventDetail.findById(body.id2);
 
-        const detail = await registDetail.findOne({
-            id_regist: body.id_regist,
-            id_event_detail: body.id2,
+            res.status(200).json({
+                id: body.id,
+                id2: body.id2,
+                tipe: body.tipe,
+                title: body.title,
+                title_sesi: evDet.title,
+            });
+        } else {
+            res.status(200).json({
+                id: body.id,
+                tipe: body.tipe,
+                title: body.title,
+            });
+        }
+    } catch (err) {
+        res.status(500).json({
+            message: err.message,
         });
+    }
+};
+
+const store = async (req, res) => {
+    let eventDet = null;
+    const body = req.body;
+    try {
+        console.log("ini body",body);
+
+        let detail;
+        if (body.id2) {
+            detail = await registDetail.findOne({
+                id_event_detail: body.id2,
+                id_regist: body.id_regist,
+            });
+        }
+
+        console.log("ini detail:", detail);
+
+        if (detail && detail != null) {
+            eventDet = await eventDetail.findById(detail.id_event_detail);
+        }
 
         // Cek apakah sudah ada data attendance dengan id yang sama
         let existingAttendance;
-        if (body.tipe === "Sesi") {
+        if (body.tipe === "Sesi" || body.tipe === "Event Sesi") {
             existingAttendance = await attendance.findOne({
                 id_regist_detail: detail._id,
             });
@@ -139,14 +177,20 @@ const store = async (req, res) => {
         }
 
         if (existingAttendance) {
-            return res.status(409).json({
+            return res.status(500).json({
                 message: "Peserta Sudah melakukan Scan",
+                data:{
+                    id: body.id,
+                    tipe: body.tipe,
+                    title: body.title,
+                    title_sesi: eventDet && eventDet.title ? eventDet.title : null,
+                }
             });
         }
 
         // Jika belum ada, buat data attendance baru
         let newAttendance;
-        if (body.tipe === "Sesi") {
+        if (body.tipe === "Sesi" || body.tipe === "Event Sesi") {
             newAttendance = new attendance({
                 id_regist_detail: detail._id,
             });
@@ -157,13 +201,23 @@ const store = async (req, res) => {
         }
 
         await newAttendance.save();
-
-        res.status(201).json({
+        console.log("title sesii",eventDet.title)
+        res.status(200).json({
             message: "Berhasil Melakukan Scan",
+            id: body.id,
+            tipe: body.tipe,
+            title: body.title,
+            title_sesi: eventDet && eventDet.title ? eventDet.title : null,
         });
     } catch (err) {
         res.status(500).json({
             message: err.message,
+            data: {
+                id: body.id,
+                tipe: body.tipe,
+                title: body.title,
+                title_sesi: eventDet && eventDet.title ? eventDet.title : null,
+            },
         });
     }
 };
@@ -180,7 +234,7 @@ const update = async (req, res) => {
         }
 
         if (regist) {
-            console.log("masukk1")
+            console.log("masukk event");
             const event = await Event.findById(regist.id_event);
 
             if (req.file) {
@@ -194,28 +248,28 @@ const update = async (req, res) => {
 
                 fs.writeFileSync(savePath, req.file.buffer);
 
-                const registDetList = await registDetail.find({ id_regist: id });
+                const registDetList = await registDetail.find({
+                    id_regist: id,
+                });
 
                 // Update attendance by id_regist
-                await registration.findByIdAndUpdate(
-                    id,
-                    { certificate: filename }
-                );
+                await registration.findByIdAndUpdate(id, {
+                    certificate: filename,
+                });
 
                 // Update attendance by id_regist_detail for each registDet
                 if (registDetList && registDetList.length > 0) {
                     for (const det of registDetList) {
-                        await registDetail.findByIdAndUpdate(
-                            det._id,
-                            { certificate: filename }
-                        );
+                        await registDetail.findByIdAndUpdate(det._id, {
+                            certificate: filename,
+                        });
                         // console.log(det)
                     }
                 }
             }
 
             const registrations = await registration.find({
-                _id: id,
+                id_event: event._id,
                 payment_status: "Approved",
             });
 
@@ -270,7 +324,8 @@ const update = async (req, res) => {
                 attendance: registrationsWithDetails,
             });
         } else if (registDet) {
-            console.log("masukk")
+            console.log("masuk detail");
+            let regist = await registration.findById(registDet.id_regist);
             const event = await Event.findById(regist.id_event);
 
             if (req.file) {
@@ -285,16 +340,15 @@ const update = async (req, res) => {
                 fs.writeFileSync(savePath, req.file.buffer);
 
                 // Update attendance by id_regist
-                await registDetail.findByIdAndUpdate(
-                    id,
-                    { certificate: filename }
-                );
+                await registDetail.findByIdAndUpdate(id, {
+                    certificate: filename,
+                });
             }
 
             const registDetailList = await registDetail.find({
-                id_event_detail: id,
+                id_event_detail: registDet.id_event_detail,
             });
-
+            console.log(registDetailList);
             const registrationsWithDetails = (
                 await Promise.all(
                     registDetailList.map(async (regist) => {
@@ -308,9 +362,7 @@ const update = async (req, res) => {
                         const user = await User.findById(registrations.id_user);
 
                         // Status upload sertifikat: true jika attendance ada dan field certificate ada
-                        const canUploadSertif = !!(
-                            attendances && attendances.certificate
-                        );
+                        const canUploadSertif = !!attendances;
 
                         return {
                             registration: regist?.toObject?.() || regist,
@@ -323,7 +375,9 @@ const update = async (req, res) => {
                 )
             ).filter((item) => item !== null);
 
-            const eventDet = await eventDetail.findById(registDet.id_event_detail)
+            const eventDet = await eventDetail.findById(
+                registDet.id_event_detail
+            );
 
             res.status(200).json({
                 title: event.title,
@@ -338,14 +392,10 @@ const update = async (req, res) => {
     }
 };
 
-const sertifDownload = async (req, res) => {
-
-}
-
 module.exports = {
-    index,
+    indexSertif,
+    indexScan,
     store,
     update,
-    sertifDownload,
     uploadSertif: upload.single("sertif"),
 };

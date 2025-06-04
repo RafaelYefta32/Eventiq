@@ -8,6 +8,7 @@
             <div id="qr-reader" style="width: 400px;"></div>
             <div id="qr-reader-results" class="mt-4 text-green-600 font-medium"></div>
         </div> --}}
+        {{-- {{dd($data)}} --}}
         <div class="min-h-screen bg-gray-100 flex flex-col items-center justify-center p-4">
             <div class="bg-white shadow-xl rounded-2xl p-8 max-w-xl w-full">
                 <h1 class="text-2xl font-bold text-gray-800 mb-4 flex items-center gap-2">
@@ -22,10 +23,10 @@
                 <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
                     Event: {{ $data['title'] }}
                 </h2>
-
-                @if ($data['tipe'] == 'Sesi')
+                {{-- {{dd(session('data')['title_sesi'])}} --}}
+                @if (!empty($data['title_sesi'] ?? session('data')['title_sesi']))
                     <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
-                        Sesi: {{ $data['title_sesi'] }}
+                        Sesi: {{ $data['title_sesi'] ?? session('data')['title_sesi'] ?? '-' }}
                     </h2>
                 @endif
 
@@ -53,6 +54,14 @@
 @endsection
 
 @section('ExtraJS')
+    @if (session('success') || session('scan_error'))
+        <script>
+            // Reload scanner setelah 3 detik
+            setTimeout(() => {
+                window.location.reload();
+            }, 3000);
+        </script>
+    @endif
     <script>
         // function onScanSuccess(decodedText, decodedResult) {
         //     // Tampilkan hasilnya
@@ -84,13 +93,23 @@
         //     // Stop scanning setelah 1x baca
         //     html5QrcodeScanner.clear();
         // }
-
+        let alreadyScanned = false; // tambahkan flag
         const scanData = @json($data); // Ambil data dari Blade
 
         function onScanSuccess(decodedText) {
+            if (alreadyScanned) return; // Cegah proses ulang
+            alreadyScanned = true; // Set flag agar tidak scan lagi
             document.getElementById('qr_code_input').value = decodedText;
             document.getElementById('datas_input').value = JSON.stringify(scanData);
 
+            // Optional: Stop scanner supaya kamera pause
+            html5QrcodeScanner.clear().then(() => {
+                console.log("Scanner stopped.");
+            }).catch(err => {
+                console.error("Gagal menghentikan scanner: ", err);
+            });
+
+            // Submit form otomatis
             document.getElementById('scanForm').submit();
         }
 
@@ -105,7 +124,6 @@
             });
         html5QrcodeScanner.render(onScanSuccess, onScanError);
     </script>
-
 @endsection
 
 @section('ExtraCSS')

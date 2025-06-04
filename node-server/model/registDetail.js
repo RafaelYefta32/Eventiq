@@ -13,7 +13,7 @@ const registDetailSchema = new mongoose.Schema({
     },
     certificate: {
         type: String,
-        required: true,
+        default: null,
     },
 })
 

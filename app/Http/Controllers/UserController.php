@@ -12,26 +12,47 @@ class UserController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request, string $search)
     {
-        $response = Http::get($this->apiUrl . '/users');
-        $users = $response->json();
+        if($search == "all"){
+            $response = Http::get($this->apiUrl . '/users/' . $search);
+            $users = $response->json();
+    
+            // Manual pagination
+            $currentPage = request()->get('page', 1);
+            $perPage = 5;
+            $offset = ($currentPage - 1) * $perPage;
+            $items = array_slice($users, $offset, $perPage);
+    
+            $paginatedUsers = new LengthAwarePaginator(
+                $items,
+                count($users),
+                $perPage,
+                $currentPage,
+                ['path' => request()->url(), 'query' => request()->query()]
+            );
+    
+            return view('admin.user')->with('users', $paginatedUsers);
+        } else {
+            $response = Http::get($this->apiUrl . '/users/' . $request->input('search'));
+            $users = $response->json();
 
-        // Manual pagination
-        $currentPage = request()->get('page', 1);
-        $perPage = 5;
-        $offset = ($currentPage - 1) * $perPage;
-        $items = array_slice($users, $offset, $perPage);
+            // Manual pagination
+            $currentPage = request()->get('page', 1);
+            $perPage = 5;
+            $offset = ($currentPage - 1) * $perPage;
+            $items = array_slice($users, $offset, $perPage);
+    
+            $paginatedUsers = new LengthAwarePaginator(
+                $items,
+                count($users),
+                $perPage,
+                $currentPage,
+                ['path' => request()->url(), 'query' => request()->query()]
+            );
 
-        $paginatedUsers = new LengthAwarePaginator(
-            $items,
-            count($users),
-            $perPage,
-            $currentPage,
-            ['path' => request()->url(), 'query' => request()->query()]
-        );
-
-        return view('admin.user')->with('users', $paginatedUsers);
+            return view('admin.user')->with('users', $paginatedUsers);
+        }
     }
 
     /**
