@@ -20,6 +20,8 @@ const index = async (req, res) => {
         if (search == "all") {
             if (body.role == "Member"){
                 events = await Event.find({ status: "Open" });
+            } else if (body.role == "Panitia"){
+                events = await Event.find({ id_panitia: body.id });
             } else {
                 events = await Event.find();
             }
@@ -39,7 +41,7 @@ const index = async (req, res) => {
         } else {
             console.log(search)
             
-            if(body.status == "Member"){
+            if(body.role == "Member"){
                 events = await Event.find({
                     $or: [
                         { title: { $regex: search, $options: "i" } },
@@ -47,12 +49,21 @@ const index = async (req, res) => {
                     ],
                     status: "Open",
                 });
+            } else if (body.role == "Panitia") {
+                events = await Event.find({
+                    $or: [
+                        { title: { $regex: search, $options: "i" } },
+                        { lokasi: { $regex: search, $options: "i" } },
+                    ],
+                    id_panitia: body.id
+                });
             } else {
                 events = await Event.find({
                     $or: [
                         { title: { $regex: search, $options: "i" } },
                         { lokasi: { $regex: search, $options: "i" } },
                     ],
+                    status: "Open",
                 });
             }
 
@@ -227,12 +238,21 @@ const store = async (req, res) => {
         if (req.file) {
             const ext = path.extname(req.file.originalname);
             const filename = `${savedEvent._id}${ext}`;
-            const savePath = path.join(
+            const posterDir = path.join(
                 __dirname,
-                "../../storage/app/public/poster",
-                filename
+                "../../frontend/storage/app/public/poster"
             );
 
+            // Hapus file dengan nama yang sama 
+            const files = fs.readdirSync(posterDir);
+            const baseName = `${savedEvent._id}`;
+            files.forEach(file => {
+                if (path.parse(file).name === baseName) {
+                    fs.unlinkSync(path.join(posterDir, file));
+                }
+            });
+
+            const savePath = path.join(posterDir, filename);
             fs.writeFileSync(savePath, req.file.buffer);
 
             savedEvent.poster = filename;
@@ -278,12 +298,21 @@ const update = async (req, res) => {
         if (req.file) {
             const ext = path.extname(req.file.originalname);
             const filename = `${id}${ext}`;
-            const savePath = path.join(
+            const posterDir = path.join(
                 __dirname,
-                "../../storage/app/public/poster",
-                filename
+                "../../frontend/storage/app/public/poster"
             );
 
+            // Hapus file dengan nama sama (hanya nama saja, bukan ekstensinya)
+            const files = fs.readdirSync(posterDir);
+            const baseName = `${id}`;
+            files.forEach(file => {
+                if (path.parse(file).name === baseName) {
+                    fs.unlinkSync(path.join(posterDir, file));
+                }
+            });
+
+            const savePath = path.join(posterDir, filename);
             fs.writeFileSync(savePath, req.file.buffer);
 
             // Update field poster di event
@@ -339,7 +368,7 @@ const destroy = async (req, res) => {
         if (event && event.poster) {
             const posterPath = path.join(
                 __dirname,
-                "../../storage/app/public/poster",
+                "../../frontend/storage/app/public/poster",
                 event.poster
             );
             if (fs.existsSync(posterPath)) {

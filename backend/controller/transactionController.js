@@ -12,11 +12,16 @@ const snap = require("../midtrans");
 
 const index = async (req, res) => {
     try {
+        const { search } = req.params;
         const body = req.body;
         console.log(body["id_user"]);
 
-        const regists = await registration.find({ id_user: body["id_user"], payment_status: { $ne: "Approved" } });
-
+        let query = { id_user: body["id_user"], payment_status: { $ne: "Approved" } };
+        if (search && search !== "all") {
+            query.payment_status = search;
+        }
+        const regists = await registration.find(query);
+        
         let registWithEvents = [];
 
         if (regists.length > 0) {

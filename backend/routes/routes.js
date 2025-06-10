@@ -29,7 +29,7 @@ router.get('/events/regist/:id', eventRegistController.index)
 router.post('/events/regist/:id', eventRegistController.store)
 router.post('/events/registUpdate/:id', eventRegistController.uploadBukti, eventRegistController.update)
 
-router.post('/transactions', transactionController.index)
+router.post('/transactions/:search', transactionController.index)
 router.post('/transactions/detail/:id', transactionController.indexDetail)
 router.delete('/transactions/delete/:id', transactionController.destroy)
 
@@ -43,7 +43,7 @@ router.post('/attendance/scan', attendanceController.store)
 router.post('/attendance/upload/:id', attendanceController.uploadSertif, attendanceController.update)
 
 router.get('/admin/dashboard', dashboardController.indexAdmin)
-router.get('/panitia/dashboard/:id', dashboardController.indexPanitia)
+router.post('/panitia/dashboard', dashboardController.indexPanitia)
 router.get('/keuangan/dashboard', dashboardController.indexKeuangan)
 
 module.exports = router

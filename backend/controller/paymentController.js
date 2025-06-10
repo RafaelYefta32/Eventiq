@@ -14,6 +14,8 @@ const snap = require("../midtrans");
 
 const index = async (req, res) => {
     try {
+        
+
         const regists = await registration.find({
             payment_status: "Menunggu Approval",
         });

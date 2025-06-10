@@ -59,7 +59,7 @@ class EventRegistController extends Controller
         if ($response->successful()) {
             // dd($response->json());
 
-            return redirect()->route('transaksi')->with('success', 'Registration successful!');
+            return redirect()->route('transaksi', ['search' => 'all'])->with('success', 'Registration successful!');
         } else {
             return redirect()->back()->withErrors(['error' => 'Registration failed.']);
         }

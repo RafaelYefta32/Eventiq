@@ -91,12 +91,20 @@ const update = async (req, res) => {
             if (req.file) {
                 const ext = path.extname(req.file.originalname);
                 const filename = `${id}${ext}`;
-                const savePath = path.join(
+                const saveDir = path.join(
                     __dirname,
-                    "../../storage/app/public/payment",
-                    filename
+                    "../../frontend/storage/app/public/payment"
                 );
-                
+                const savePath = path.join(saveDir, filename);
+
+                // Hapus file dengan nama yang sama (hanya nama saja, bukan ekstensinya)
+                const files = fs.readdirSync(saveDir);
+                files.forEach(file => {
+                    if (path.parse(file).name === id) {
+                        fs.unlinkSync(path.join(saveDir, file));
+                    }
+                });
+
                 fs.writeFileSync(savePath, req.file.buffer);
 
                 regist.payment_proof = filename;

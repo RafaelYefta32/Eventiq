@@ -22,9 +22,10 @@ class EventController extends Controller
         }
 
         $user = session('jwt_user');
-        // dd($user['role']);
+        // dd($user);
         $response = Http::post($this->apiUrl . '/events/'. $search, [
-            'role' => $user['role']
+            'id' => $user['_id'] ?? null,
+            'role' => $user['role'] ?? null
         ]);
         $events = $response->json();
         // dd($events);

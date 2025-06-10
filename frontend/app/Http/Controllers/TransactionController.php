@@ -11,12 +11,17 @@ class TransactionController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request, string $search)
     {
         
         $user = session('jwt_user');
-        // dd($user['_id']);
-        $response = Http::post($this->apiUrl . '/transactions', [
+        
+        if($search != "all"){
+            $search = $request->input('search');
+        }
+        // dd($search);
+
+        $response = Http::post($this->apiUrl . '/transactions/' . $search, [
             'id_user' => $user['_id'],
         ]);
 
@@ -147,7 +152,7 @@ class TransactionController extends Controller
         $delete = Http::delete($this->apiUrl . '/transactions/delete/'.$id);
 
         if($delete->successful()){
-            return redirect()->route('transaksi')->with('success', $delete->json()['message']);
+            return redirect()->route('transaksi', ['search' => 'all'])->with('success', $delete->json()['message']);
         } else {
             return redirect()->back()->withErrors(['error' => $delete->json()['error']]);
         }

@@ -142,7 +142,7 @@
                 </a>
             @else
                 <!-- Transaksi -->
-                <a href="{{ route('transaksi') }}"
+                <a href="{{ route('transaksi', ['search' => 'all']) }}"
                     class="flex items-center space-x-1 text-md font-semibold text-gray-800 hover:text-blue-700">
                     <i class="fas fa-money-check-alt text-[#002EB4]"></i>
                     <span>Transaksi</span>

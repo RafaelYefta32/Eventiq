@@ -7,7 +7,8 @@
             <div class="relative bg-white shadow-md dark:bg-gray-800 sm:rounded-lg">
                 <div class="flex flex-col items-center justify-between p-4 space-y-3 md:flex-row md:space-y-0 md:space-x-4">
                     <div class="w-full md:w-1/2">
-                        <form class="flex items-center" method="GET" action="{{ route('panitia-event', ['search' => "event"]) }}">
+                        <form class="flex items-center" method="GET"
+                            action="{{ route('panitia-event', ['search' => 'event']) }}">
                             <label for="search" class="sr-only">Search</label>
                             <div class="relative w-full">
                                 <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
@@ -20,7 +21,8 @@
                                 </div>
                                 <input type="text" id="search"
                                     class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary-500 focus:border-primary-500 block w-full pl-10 dark:bg-gray-700 dark:border-gray-600 placeholder-gray-500 dark:placeholder-gray-400 dark:text-white dark:focus:ring-primary-500 dark:focus:border-primary-500"
-                                    placeholder="Search by title or locations.." autocomplete="off" name="search" required="">
+                                    placeholder="Search by title or locations.." autocomplete="off" name="search"
+                                    required="">
                             </div>
                             <div>
                                 <button type="submit"
@@ -48,59 +50,72 @@
             </div>
 
             {{-- table --}}
-            <h2 class="text-2xl font-semibold text-gray-900 dark:text-white text-center mt-2">My Event</h2>
-            <div class="bg-white">
-                <div class="mx-auto max-w-2xl px-4 sm:px-6 lg:max-w-7xl lg:px-8">
-                    {{-- <h2 class="text-2xl font-bold tracking-tight text-gray-900">Customers also purchased</h2> --}}
-                    <div class="mt-6 flex justify-center">
-                        <div class="grid grid-cols-1 gap-x-6 gap-y-10 pt-2 sm:grid-cols-1 lg:grid-cols-2 xl:gap-x-8">
-                            {{-- {{ dd($events) }} --}}
-                            @foreach ($events as $event)
-                                {{-- Card --}}
-                                <div
-                                    class="max-w-sm bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
-                                    <a href="#">
-                                        <img class="w-full h-48 sm:h-56 md:h-60 lg:h-64 xl:h-72 object-cover rounded-t-lg"
-                                            src="{{ asset('/storage/poster/'.$event['poster']) }}" alt="" />
-                                    </a>
-                                    <div class="p-5">
+            @if (empty($events) || (is_countable($events) && count($events) === 0))
+                <!-- Jika tidak ada event -->
+                <div class="col-span-1 md:col-span-2 lg:col-span-3 flex flex-col items-center justify-center mt-8">
+                    <img src="{{ asset('img/event_no.png') }}" alt="No Transaction"
+                        class="mx-auto mb-2 w-40 h-40 object-contain" />
+                    <p class="text-2xl font-black">Event tidak ditemukkan</p>
+                    <p class="text-gray-500">Pencarian event Anda akan ditampilkan di sini.</p>
+                </div>
+            @else
+                <h2 class="text-2xl font-semibold text-gray-900 dark:text-white text-center mt-2">My Event</h2>
+                <div class="bg-white">
+                    <div class="mx-auto max-w-2xl px-4 sm:px-6 lg:max-w-7xl lg:px-8">
+                        {{-- <h2 class="text-2xl font-bold tracking-tight text-gray-900">Customers also purchased</h2> --}}
+                        <div class="mt-6 flex justify-center">
+                            <div class="grid grid-cols-1 gap-x-6 gap-y-10 pt-2 sm:grid-cols-1 lg:grid-cols-2 xl:gap-x-8">
+
+                                @foreach ($events as $event)
+                                    {{-- Card --}}
+                                    <div
+                                        class="max-w-sm bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
                                         <a href="#">
-                                            <h5
-                                                class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
-                                                {{$event['title']}}</h5>
+                                            <img class="w-full h-48 sm:h-56 md:h-60 lg:h-64 xl:h-72 object-cover rounded-t-lg"
+                                                src="{{ asset('/storage/poster/' . $event['poster']) }}" alt="" />
                                         </a>
-                                        <p class="mb-3 font-normal text-gray-700 dark:text-gray-400" style="width: 340px;">
-                                            {{ \Illuminate\Support\Str::limit($event['deskripsi'], 100, '...') }}
-                                        </p>
-                                        <div class="flex justify-between gap-10">
-                                            <a href="{{ route('panitia-event-edit', ['id' => $event['_id']]) }}"
-                                                class="inline-flex items-center px-6 py-3 text-sm font-medium text-center text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-                                                <svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"
-                                                    width="24" height="24" fill="none" viewBox="0 0 24 24">
-                                                    <path stroke="currentColor" stroke-linecap="round"
-                                                        stroke-linejoin="round" stroke-width="2"
-                                                        d="m14.304 4.844 2.852 2.852M7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4.5m2.409-9.91a2.017 2.017 0 0 1 0 2.853l-6.844 6.844L8 14l.713-3.565 6.844-6.844a2.015 2.015 0 0 1 2.852 0Z" />
-                                                </svg>
-                                                Edit
+                                        <div class="p-5">
+                                            <a href="#">
+                                                <h5
+                                                    class="mb-2 text-2xl font-bold tracking-tight text-gray-900 dark:text-white">
+                                                    {{ $event['title'] }}</h5>
                                             </a>
-                                            <a href="{{ route('panitia-event-detail', ['id' => $event['_id']]) }}"
-                                                class="inline-flex items-center px-6 py-3 text-sm font-medium text-center text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-                                                Detail
-                                                <svg class="rtl:rotate-180 w-3.5 h-3.5 ms-2" aria-hidden="true"
-                                                    xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 10">
-                                                    <path stroke="currentColor" stroke-linecap="round"
-                                                        stroke-linejoin="round" stroke-width="2"
-                                                        d="M1 5h12m0 0L9 1m4 4L9 9" />
-                                                </svg>
-                                            </a>
+                                            <p class="mb-3 font-normal text-gray-700 dark:text-gray-400"
+                                                style="width: 340px;">
+                                                {{ \Illuminate\Support\Str::limit($event['deskripsi'], 100, '...') }}
+                                            </p>
+                                            <div class="flex justify-between gap-10">
+                                                <a href="{{ route('panitia-event-edit', ['id' => $event['_id']]) }}"
+                                                    class="inline-flex items-center px-6 py-3 text-sm font-medium text-center text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                                                    <svg class="w-5 h-5" aria-hidden="true"
+                                                        xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                                                        fill="none" viewBox="0 0 24 24">
+                                                        <path stroke="currentColor" stroke-linecap="round"
+                                                            stroke-linejoin="round" stroke-width="2"
+                                                            d="m14.304 4.844 2.852 2.852M7 7H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4.5m2.409-9.91a2.017 2.017 0 0 1 0 2.853l-6.844 6.844L8 14l.713-3.565 6.844-6.844a2.015 2.015 0 0 1 2.852 0Z" />
+                                                    </svg>
+                                                    Edit
+                                                </a>
+                                                <a href="{{ route('panitia-event-detail', ['id' => $event['_id']]) }}"
+                                                    class="inline-flex items-center px-6 py-3 text-sm font-medium text-center text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
+                                                    Detail
+                                                    <svg class="rtl:rotate-180 w-3.5 h-3.5 ms-2" aria-hidden="true"
+                                                        xmlns="http://www.w3.org/2000/svg" fill="none"
+                                                        viewBox="0 0 14 10">
+                                                        <path stroke="currentColor" stroke-linecap="round"
+                                                            stroke-linejoin="round" stroke-width="2"
+                                                            d="M1 5h12m0 0L9 1m4 4L9 9" />
+                                                    </svg>
+                                                </a>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            @endforeach
+                                @endforeach
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
+            @endif
         </div>
 
         {{ $events->links() }}

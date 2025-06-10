@@ -19,12 +19,12 @@
                     </svg>
                     Scan Kehadiran
                 </h1>
-
+                {{-- {{dd(session('data'))}} --}}
                 <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center gap-2">
                     Event: {{ $data['title'] }}
                 </h2>
-                {{-- {{dd(session('data')['title_sesi'])}} --}}
-                @if (!empty($data['title_sesi'] ?? session('data')['title_sesi']))
+                
+                @if (!empty($data['title_sesi']) || !empty(session('data')['title_sesi']))
                     <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
                         Sesi: {{ $data['title_sesi'] ?? session('data')['title_sesi'] ?? '-' }}
                     </h2>

@@ -130,14 +130,14 @@ class AttendanceController extends Controller
                     // Return view with data
                     $data = $store->json()['data'];
                     session()->put('data', $data);
-                    // dd($data);
+                    // dd($data, $store->json()["message"]);
                     return redirect()->route('panitia-scan');
                 }
             } else {
                 session()->flash('scan_error', "QR Code tidak valid");
                 
-                session()->flash('data', $datas);
-                    // Return view with data
+                session()->put('data', $datas);
+                // Return view with data
                 return redirect()->back();
             }
   
@@ -180,7 +180,7 @@ class AttendanceController extends Controller
         } else {
             session()->flash('scan_error', $upload->json()['message']);
             $datas = $upload->json();
-            dd($datas);
+            // dd($datas);
             return view('panitia.sertifikat')->with('datas', $datas);
         }
     }

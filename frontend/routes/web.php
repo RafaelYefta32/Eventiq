@@ -19,7 +19,7 @@ Route::get('/events/{search}', [EventController::class, 'indexEvent'])->name('ev
 Route::middleware('auth')->group(function(){
     Route::middleware(['role:Member'])->group(function(){
 
-        Route::get('/transaksi', [TransactionController::class, 'index'])->name('transaksi');
+        Route::get('/transaksi/{search}', [TransactionController::class, 'index'])->name('transaksi');
 
         Route::get('/transaction-detail/{id}', [TransactionController::class, 'indexDetail'])->name('transaction-detail');
 
@@ -108,7 +108,7 @@ Route::middleware('auth')->group(function(){
     
     Route::get('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::put('/profile/{user}', [UserController::class, 'update'])->name('profile-user-update');
+    Route::put('/profile/{user}', [UserController::class, 'profileUpdate'])->name('profile-user-update');
 });
 
 // Auth Routes

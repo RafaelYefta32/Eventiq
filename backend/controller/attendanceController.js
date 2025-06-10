@@ -201,7 +201,7 @@ const store = async (req, res) => {
         }
 
         await newAttendance.save();
-        console.log("title sesii",eventDet.title)
+        // console.log("title sesii",eventDet.title)
         res.status(200).json({
             message: "Berhasil Melakukan Scan",
             id: body.id,
@@ -240,12 +240,19 @@ const update = async (req, res) => {
             if (req.file) {
                 const ext = path.extname(req.file.originalname);
                 const filename = `${id}${ext}`;
-                const savePath = path.join(
+                const dirPath = path.join(
                     __dirname,
-                    "../../storage/app/public/sertifikat",
-                    filename
+                    "../../frontend/storage/app/public/sertifikat"
                 );
+                // Hapus file dengan nama yang sama (tanpa memperhatikan ekstensi)
+                const files = fs.readdirSync(dirPath);
+                files.forEach(file => {
+                    if (path.parse(file).name === id) {
+                        fs.unlinkSync(path.join(dirPath, file));
+                    }
+                });
 
+                const savePath = path.join(dirPath, filename);
                 fs.writeFileSync(savePath, req.file.buffer);
 
                 const registDetList = await registDetail.find({
@@ -331,12 +338,19 @@ const update = async (req, res) => {
             if (req.file) {
                 const ext = path.extname(req.file.originalname);
                 const filename = `${id}${ext}`;
-                const savePath = path.join(
+                const dirPath = path.join(
                     __dirname,
-                    "../../storage/app/public/sertifikat",
-                    filename
+                    "../../frontend/storage/app/public/sertifikat"
                 );
+                // Hapus file dengan nama yang sama (tanpa memperhatikan ekstensi)
+                const files = fs.readdirSync(dirPath);
+                files.forEach(file => {
+                    if (path.parse(file).name === id) {
+                        fs.unlinkSync(path.join(dirPath, file));
+                    }
+                });
 
+                const savePath = path.join(dirPath, filename);
                 fs.writeFileSync(savePath, req.file.buffer);
 
                 // Update attendance by id_regist

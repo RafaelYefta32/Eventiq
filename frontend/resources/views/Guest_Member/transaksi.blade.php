@@ -5,21 +5,17 @@
         <h1 class="text-3xl font-bold mb-6">Transaksi</h1>
 
         <div class="flex flex-col md:flex-row items-center gap-4 mb-6">
-            <div class="flex w-full md:w-1/2 relative">
-                <input type="text" placeholder="Cari nama event"
-                    class="w-full border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
-                <div class="absolute right-3 top-2.5 text-gray-500">
-                    🔍
-                </div>
+            <div class="w-full md:w-auto md:ml-auto">
+                <form action="{{ route('transaksi', ['search' => 'transaksi']) }}" method="GET">
+                    <select class="w-full md:w-56 border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400" onchange="this.form.submit()" name="search">
+                        <option value="all">All Transaction</option>
+                        <option value="Paid">Payment Paid</option>
+                        <option value="Menunggu Approval">Waiting for Approval</option>
+                        <option value="Expired">Payment Expired</option>
+                        <option value="Pending">Waiting for Payment</option>
+                    </select>
+                </form>
             </div>
-
-            <select class="w-full md:w-1/2 border rounded-md px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-400">
-                <option>All Transaction</option>
-                <option>Payment Success</option>
-                <option>Payment Expired</option>
-                <option>Payment Cancelled</option>
-                <option>Waiting for Payment</option>
-            </select>
         </div>
 
         @if (empty($datas) || count($datas) === 0)

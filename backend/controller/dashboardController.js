@@ -42,17 +42,18 @@ const indexAdmin = async (req, res) => {
 
 const indexPanitia = async (req, res) => {
     try {
-        const { panitiaId } = req.params; // diasumsikan user sudah login dan ID panitia tersedia
-
-        // Total event yang dibuat panitia
-        const events = await Event.find({ createdBy: panitiaId });
+        const panitiaId = req.body.id_panit; // diasumsikan user sudah login dan ID panitia tersedia
+        console.log(panitiaId)
+        // Jika id_panitia adalah string:
+        const events = await Event.find({ id_panitia: panitiaId });
         const totalEvents = events.length;
 
         // Total peserta dari semua event
-        const totalParticipants = await registration.countDocuments();
+        const eventIds = events.map(event => event._id);
+        const totalParticipants = await registration.countDocuments({ id_event: { $in: eventIds } });
 
         // 5 event terbaru
-        const recentEvents = await Event.find({ createdBy: panitiaId })
+        const recentEvents = await Event.find({ id_panitia: panitiaId })
             .sort({ createdAt: -1 })
             .limit(5);
 

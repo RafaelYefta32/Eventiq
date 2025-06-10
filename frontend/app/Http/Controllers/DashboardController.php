@@ -29,9 +29,11 @@ class DashboardController extends Controller
     {
         //
         $user = session('jwt_user');
-
-        $index = Http::get($this->apiUrl . '/panitia/dashboard/' . $user['_id']);
-
+        // dd($user['_id']);
+        $index = Http::post($this->apiUrl . '/panitia/dashboard', [
+            'id_panit' => $user['_id'],
+        ]);
+        
         if($index->successful()){
             $data = $index->json();
             // dd($data);
