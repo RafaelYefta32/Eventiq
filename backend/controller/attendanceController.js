@@ -16,7 +16,6 @@ const indexSertif = async (req, res) => {
         const body = req.body;
         if (body.tipe == "Sesi" && body.id2 != null) {
             const evDet = await eventDetail.findById(body.id2);
-            console.log(evDet.title);
             const registDetailList = await registDetail.find({
                 id_event_detail: body.id2,
             });
@@ -58,51 +57,61 @@ const indexSertif = async (req, res) => {
                 payment_status: "Approved",
             });
 
-            const registrationsWithDetails = await Promise.all(
-                registrations.map(async (regist) => {
-                    // Ambil semua registration detail untuk registration ini
-                    const details = await registDetail.find({
-                        id_regist: regist._id,
-                    });
-
-                    // Cek apakah memiliki registration detail
-                    const hasRegistDetail = details.length > 0;
-
-                    let attendanceData = null;
-                    let canUploadSertif = false;
-
-                    if (hasRegistDetail) {
-                        // Ambil semua attendance untuk registration detail ini
-                        const attendances = await attendance.find({
-                            id_regist_detail: {
-                                $in: details.map((d) => d._id),
-                            },
-                        });
-                        attendanceData = attendances.map(
-                            (a) => a?.toObject?.() || a
-                        );
-                        canUploadSertif =
-                            attendances.length === details.length &&
-                            details.length > 0;
-                    } else {
-                        // Ambil attendance langsung dari registration
-                        const attend = await attendance.findOne({
+            const registrationsWithDetails = (
+                await Promise.all(
+                    registrations.map(async (regist) => {
+                        // Ambil semua registration detail untuk registration ini
+                        const details = await registDetail.find({
                             id_regist: regist._id,
                         });
-                        attendanceData = attend ? attend : null;
-                        canUploadSertif = true;
-                    }
 
-                    const user = await User.findById(regist.id_user);
+                        // Cek apakah memiliki registration detail
+                        const hasRegistDetail = details.length > 0;
 
-                    return {
-                        registration: regist?.toObject?.() || regist,
-                        attendance: attendanceData,
-                        user: user?.toObject?.() || user,
-                        canUploadSertif,
-                    };
-                })
-            );
+                        let attendanceData = null;
+                        let canUploadSertif = false;
+
+                        if (hasRegistDetail) {
+                            // Ambil semua attendance untuk registration detail ini
+                            const attendances = await attendance.find({
+                                id_regist_detail: {
+                                    $in: details.map((d) => d._id),
+                                },
+                            });
+                            attendanceData = attendances.map(
+                                (a) => a?.toObject?.() || a
+                            );
+                            canUploadSertif =
+                                attendances.length === details.length &&
+                                details.length > 0;
+                            // Hanya return jika attendance ada untuk semua detail
+                            if (attendances.length !== details.length || details.length === 0) {
+                                return null;
+                            }
+                        } else {
+                            // Ambil attendance langsung dari registration
+                            const attend = await attendance.findOne({
+                                id_regist: regist._id,
+                            });
+                            attendanceData = attend ? attend : null;
+                            canUploadSertif = !!attend;
+                            // Hanya return jika attendance ada
+                            if (!attend) {
+                                return null;
+                            }
+                        }
+
+                        const user = await User.findById(regist.id_user);
+
+                        return {
+                            registration: regist?.toObject?.() || regist,
+                            attendance: attendanceData,
+                            user: user?.toObject?.() || user,
+                            canUploadSertif,
+                        };
+                    })
+                )
+            ).filter((item) => item !== null);
 
             res.status(200).json({
                 title: body.title,

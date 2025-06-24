@@ -85,9 +85,9 @@ class EventController extends Controller
 
     public function indexEvent(Request $request, string $search)
     {
-
+        
         if ($search == 'all'){
-            $response = Http::get($this->apiUrl . '/events/' . $search);
+            $response = Http::post($this->apiUrl . '/events/' . $search);
             $events = $response->json();
             // dd($events);
 
@@ -110,7 +110,8 @@ class EventController extends Controller
                 return view('Guest_Member.events')->with('events', $paginatedEvents);
             }
         } else {
-            $response = Http::withToken(session('jwt_token'))->get($this->apiUrl . '/events/' . $request->input('search'));
+            // dd($search, $request->input('search'));
+            $response = Http::withToken(session('jwt_token'))->post($this->apiUrl . '/events/' . $request->input('search'));
             $events = $response->json();
             // dd($events);
 
@@ -161,7 +162,7 @@ class EventController extends Controller
         if (isset($data['sessions'])) {
             $create = Http::attach('poster', $request->file('poster')->get(),$request->file('poster')->getClientOriginalName())->withHeaders([
             'Accept' => 'application/json',
-            ])->post($this->apiUrl.'/events/add', [
+            ])->post($this->apiUrl.'/eventsAdd', [
                 'title' => $data['title'],
                 'tanggal_mulai' => $data['tanggal_mulai'],
                 'tanggal_selesai' => $data['tanggal_selesai'],
@@ -180,7 +181,7 @@ class EventController extends Controller
         } else {
             $create = Http::attach('poster', $request->file('poster')->get(),$request->file('poster')->getClientOriginalName())->withHeaders([
             'Accept' => 'application/json',
-            ])->post($this->apiUrl.'/events/add', [
+            ])->post($this->apiUrl.'/eventsAdd', [
                 'title' => $data['title'],
                 'tanggal_mulai' => $data['tanggal_mulai'],
                 'tanggal_selesai' => $data['tanggal_selesai'],
@@ -201,7 +202,7 @@ class EventController extends Controller
             return redirect()->route('panitia-event')->with('success', 'Berhasil Menambahkan Event');
         } else {
             $errors = $create->json();
-            dd($errors);
+            // dd($errors);
             return redirect()->back()->withErrors($errors)->withInput(); 
         }
 

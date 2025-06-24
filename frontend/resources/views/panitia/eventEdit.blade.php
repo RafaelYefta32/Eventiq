@@ -16,7 +16,7 @@
 
         <!-- Edit Event Form -->
         <div class="bg-white rounded-lg shadow p-6 max-w-3xl mx-auto">
-            <h2 class="text-2xl font-bold mb-4">Tambah Event Baru</h2>
+            <h2 class="text-2xl font-bold mb-4">Edit Event</h2>
             <form class="space-y-4" action="{{ route('panitia-event-edit', ['id' => $event['_id']]) }}"
                 enctype="multipart/form-data" method="POST">
                 @csrf

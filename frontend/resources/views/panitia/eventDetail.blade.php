@@ -308,11 +308,6 @@
                             <p class="text-sm text-gray-600">
                                 <strong>Deskripsi:</strong> {{ $session['deskripsi'] }}
                             </p>
-
-                            <p class="text-sm text-gray-600">
-                                <strong>Registrasi Khusus:</strong>
-                                {{ $session['require_regist'] ? 'Ya' : 'Tidak' }}
-                            </p>
                         </div>
                     @endforeach
                 </div>

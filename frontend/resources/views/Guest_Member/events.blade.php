@@ -7,7 +7,7 @@
             <h2 class="text-3xl font-bold text-gray-800 mb-10 mt-20">Events</h2>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-
+                {{-- {{dd($events)}} --}}
                 @if (empty($events) || count($events) === 0)
                     <!-- Jika tidak ada event -->
                     <div class="col-span-1 md:col-span-2 lg:col-span-3 flex flex-col items-center justify-center mt-8">
