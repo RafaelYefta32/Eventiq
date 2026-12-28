@@ -170,24 +170,23 @@
                             <fieldset>
                                 <legend class="mb-2 font-semibold leading-none text-gray-900 dark:text-white">Pilih Sesi
                                     untuk Scan Kehadiran</legend>
+                                <input type="text" name="tipe"
+                                    value="{{ $events['tipe'] == 'Sertif Umum' ? 'Event Sesi' : 'Sesi' }}" hidden>
+                                <input type="text" name="id" value="{{ $events['_id'] }}" hidden>
+                                <input type="text" name="title" value="{{ $events['title'] }}" hidden>
                                 <div class="space-y-2">
                                     @foreach ($events['details'] as $session)
                                         <div class="flex items-center">
-                                            <input id="session-{{ $loop->index }}" name="id2" type="radio"
+                                            <input id="scan-session-{{ $loop->index }}" name="id2" type="radio"
                                                 value="{{ $session['_id'] }}"
                                                 class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500" required>
-                                            <label for="session-{{ $loop->index }}"
+                                            <label for="scan-session-{{ $loop->index }}"
                                                 class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">
                                                 {{ $session['title'] }}
                                                 ({{ \Carbon\Carbon::parse($session['waktu_mulai'])->translatedFormat('d F Y, H.i') }}
                                                 WIB)
                                             </label>
                                         </div>
-                                        <input type="text" name="tipe"
-                                            value="{{ $events['tipe'] == 'Sertif Umum' ? 'Event Sesi' : 'Sesi' }}" hidden>
-                                        <input type="text" name="id" value="{{ $events['_id'] }}" hidden>
-                                        <input type="text" name="title" value="{{ $events['title'] }}" hidden>
-                                        <input type="text" name="title_sesi" value="{{ $session['title'] }}" hidden>
                                     @endforeach
                                 </div>
                             </fieldset>
@@ -252,23 +251,22 @@
                             <fieldset>
                                 <legend class="mb-2 font-semibold leading-none text-gray-900 dark:text-white">Pilih Sesi
                                     untuk Daftar Kehadiran</legend>
+                                <input type="text" name="tipe" value="Sesi" hidden>
+                                <input type="text" name="id" value="{{ $events['_id'] }}" hidden>
+                                <input type="text" name="title" value="{{ $events['title'] }}" hidden>
                                 <div class="space-y-2">
                                     @foreach ($events['details'] as $session)
                                         <div class="flex items-center">
-                                            <input id="session-{{ $loop->index }}" name="id2" type="radio"
+                                            <input id="attend-session-{{ $loop->index }}" name="id2" type="radio"
                                                 value="{{ $session['_id'] }}"
                                                 class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500" required>
-                                            <label for="session-{{ $loop->index }}"
+                                            <label for="attend-session-{{ $loop->index }}"
                                                 class="ml-2 text-sm font-medium text-gray-900 dark:text-gray-300">
                                                 {{ $session['title'] }}
                                                 ({{ \Carbon\Carbon::parse($session['waktu_mulai'])->translatedFormat('d F Y, H.i') }}
                                                 WIB)
                                             </label>
                                         </div>
-                                        <input type="text" name="tipe" value="Sesi" hidden>
-                                        <input type="text" name="id" value="{{ $events['_id'] }}" hidden>
-                                        <input type="text" name="title" value="{{ $events['title'] }}" hidden>
-                                        <input type="text" name="title_sesi" value="{{ $session['title'] }}" hidden>
                                     @endforeach
                                 </div>
                             </fieldset>

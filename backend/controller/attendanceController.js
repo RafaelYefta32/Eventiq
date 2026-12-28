@@ -179,11 +179,43 @@ const store = async (req, res) => {
             });
         }
 
-        console.log("ini detail:", detail);
+        // Untuk event Sertif Umum (Event Sesi), semua peserta Approved otomatis terdaftar di semua sesi
+        if (isSessionScan && !detail && body.id2 && body.id_regist) {
+            const reg = await registration.findOne({
+                _id: body.id_regist,
+                id_event: body.id,
+                payment_status: "Approved",
+            });
+            const ev = reg ? await Event.findById(reg.id_event) : null;
+            if (reg && ev && (body.tipe === "Event Sesi" || ev.tipe === "Sertif Umum")) {
+                detail = await registDetail.create({
+                    id_regist: reg._id,
+                    id_event_detail: body.id2,
+                    certificate: reg.certificate || null,
+                });
+            }
+        }
+
+        console.log("SCAN_CHECK:", {
+            tipe: body.tipe,
+            id_event: body.id,
+            id2: body.id2,
+            id_regist: body.id_regist,
+            foundDetail: !!detail,
+        });
 
         if (isSessionScan && !detail) {
+            const otherDetails = await registDetail.find({ id_regist: body.id_regist });
+            const otherEventDetails = otherDetails.length
+                ? await eventDetail.find({ _id: { $in: otherDetails.map((d) => d.id_event_detail) } })
+                : [];
+            const registeredNames = otherEventDetails.map((d) => d.title).join(", ");
+            const msg = registeredNames
+                ? `Peserta tidak terdaftar di sesi ini (QR ini terdaftar di: ${registeredNames})`
+                : "Peserta tidak terdaftar di sesi ini";
+
             return res.status(400).json({
-                message: "Peserta tidak terdaftar di sesi ini",
+                message: msg,
                 data: buildScanMeta(),
             });
         }
