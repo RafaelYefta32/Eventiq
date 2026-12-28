@@ -27,13 +27,20 @@ class EventController extends Controller
         }
 
         $user = session('jwt_user');
-        // dd($user);
-        $response = Http::post($this->apiUrl . '/events/'. $search, [
-            'id' => $user['_id'] ?? null,
-            'role' => $user['role'] ?? null
-        ]);
-        $events = $response->json();
-        // dd($events);
+        $events = [];
+        try {
+            $response = Http::timeout(10)->post($this->apiUrl . '/events/'. $search, [
+                'id' => $user['_id'] ?? null,
+                'role' => $user['role'] ?? null
+            ]);
+            if ($response->successful() && is_array($response->json())) {
+                $events = $response->json();
+            } else {
+                error_log('EVENTIQ_API_ERR index: url=' . $this->apiUrl . '/events/' . $search . ' status=' . $response->status());
+            }
+        } catch (\Throwable $e) {
+            error_log('EVENTIQ_API_EXC index: url=' . $this->apiUrl . '/events/' . $search . ' msg=' . $e->getMessage());
+        }
 
         // Manual pagination
         $currentPage = request()->get('page', 1);
@@ -92,9 +99,17 @@ class EventController extends Controller
     {
         
         if ($search == 'all'){
-            $response = Http::post($this->apiUrl . '/events/' . $search);
-            $events = $response->json();
-            // dd($events);
+            $events = [];
+            try {
+                $response = Http::timeout(10)->post($this->apiUrl . '/events/' . $search);
+                if ($response->successful() && is_array($response->json())) {
+                    $events = $response->json();
+                } else {
+                    error_log('EVENTIQ_API_ERR indexEvent: url=' . $this->apiUrl . '/events/' . $search . ' status=' . $response->status());
+                }
+            } catch (\Throwable $e) {
+                error_log('EVENTIQ_API_EXC indexEvent: url=' . $this->apiUrl . '/events/' . $search . ' msg=' . $e->getMessage());
+            }
 
             // Manual pagination
             $currentPage = request()->get('page', 1);
