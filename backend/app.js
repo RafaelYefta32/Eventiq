@@ -1,5 +1,5 @@
+require('dotenv').config();
 const express = require('express');
-const jwt = require('jsonwebtoken')
 const mongoose = require('mongoose');
 const routes = require('./routes/routes');
 const cors = require('cors');
@@ -7,12 +7,49 @@ const cors = require('cors');
 const app = express();
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
-app.use(cors())
+app.use(cors());
 
-mongoose.connect('mongodb://127.0.0.1:27017/eosystem')
+let cachedConnection = null;
 
-app.use('/api', routes);
+async function connectDB() {
+    if (mongoose.connection.readyState === 1) {
+        return mongoose.connection;
+    }
+    if (!cachedConnection) {
+        cachedConnection = mongoose
+            .connect(process.env.MONGODB_URI, { dbName: 'eventiqdb' })
+            .then((m) => {
+                console.log('Connected to MongoDB:', m.connection.name);
+                return m.connection;
+            })
+            .catch((err) => {
+                cachedConnection = null;
+                console.error('MongoDB connection error:', err);
+                throw err;
+            });
+    }
+    return cachedConnection;
+}
 
-app.listen(3000,() => {
-    console.log('Server is running on port 3000');
-})
+app.get('/', (req, res) => {
+    res.json({ status: 'ok', service: 'eventiq-backend' });
+});
+
+app.use('/api', async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (err) {
+        res.status(500).json({ message: 'Database connection error', error: err.message });
+    }
+}, routes);
+
+if (require.main === module) {
+    const PORT = process.env.PORT || 3000;
+    connectDB().catch(() => null);
+    app.listen(PORT, () => {
+        console.log(`Server is running on port ${PORT}`);
+    });
+}
+
+module.exports = app;

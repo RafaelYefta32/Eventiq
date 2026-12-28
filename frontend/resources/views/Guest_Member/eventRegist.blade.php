@@ -58,7 +58,7 @@
 
                 <!-- Info Event -->
                 <div class="flex gap-3 mb-4">
-                    <img src="{{ asset('/storage/poster/' . $event['poster']) }}" alt="Poster Event"
+                    <img src="{{ \App\Support\MediaUrl::url('poster', $event['poster']) }}" alt="Poster Event"
                         class="rounded-md w-16 h-16 object-cover" />
                     <div class="text-sm">
                         <p class="font-medium">{{$event['title']}}</p>
@@ -174,7 +174,7 @@
 
                 <!-- Info Event -->
                 <div class="flex gap-3 mb-4">
-                    <img src="{{ asset('/storage/poster/' . $event['poster']) }}" alt="Poster Event"
+                    <img src="{{ \App\Support\MediaUrl::url('poster', $event['poster']) }}" alt="Poster Event"
                         class="rounded-md w-16 h-16 object-cover" />
                     <div class="text-sm">
                         <p class="font-medium">{{ $event['title'] }}</p>

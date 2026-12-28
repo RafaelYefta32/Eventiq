@@ -238,7 +238,7 @@
                                                 Pembayaran</dt>
                                             <dd class="mb-4 font-light text-gray-500 sm:mb-5 dark:text-gray-400">
                                                 @if (!empty($data['payment_proof']))
-                                                    <a href="{{ asset('/storage/payment/' . $data['payment_proof']) }}"
+                                                    <a href="{{ \App\Support\MediaUrl::url('payment', $data['payment_proof']) }}"
                                                         target="_blank" class="text-blue-600 underline">Lihat Bukti</a>
                                                 @else
                                                     Tidak ada bukti pembayaran

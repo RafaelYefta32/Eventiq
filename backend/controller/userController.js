@@ -1,7 +1,7 @@
 const express = require("express");
 const User = require("../model/User");
 const bcrypt = require("bcrypt");
-const path = require("path");
+const { uploadFile } = require("../config/cloudinary");
 
 // CREATE
 // router.post('/users', async (req, res) => {
@@ -65,8 +65,13 @@ const update = async (req, res) => {
         }
 
         if (req.file) {
-            const ext = path.extname(req.file.originalname);
-            updateData.profile_picture = `${id}${ext}`;
+            updateData.profile_picture = await uploadFile({
+                buffer: req.file.buffer,
+                originalname: req.file.originalname,
+                folder: "profilePicture",
+                publicId: id,
+                resourceType: "image",
+            });
         }
 
         const user = await User.findByIdAndUpdate(id, updateData, {

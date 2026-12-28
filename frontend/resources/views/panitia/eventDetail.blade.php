@@ -16,7 +16,7 @@
         <div class="bg-white rounded-lg shadow-lg overflow-hidden md:flex">
             <!-- Poster -->
             <div class="md:w-1/3">
-                <img src="{{ asset('/storage/poster/' . $events['poster']) }}" alt="Poster Event"
+                <img src="{{ \App\Support\MediaUrl::url('poster', $events['poster']) }}" alt="Poster Event"
                     class="w-full h-full object-cover">
             </div>
 

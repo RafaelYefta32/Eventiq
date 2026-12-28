@@ -33,7 +33,7 @@
 
                     <div class="flex flex-col md:flex-row items-start gap-4 p-4 bg-gray-100">
                         <!-- Thumbnail Tiket -->
-                        <img src="{{ asset('/storage/poster/' . $data['event']['poster']) }}" alt="Tiket"
+                        <img src="{{ \App\Support\MediaUrl::url('poster', $data['event']['poster']) }}" alt="Tiket"
                             class="w-40 h-40 object-cover border" />
 
                         <!-- Info Transaksi -->

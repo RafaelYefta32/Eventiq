@@ -85,7 +85,7 @@
                     <!-- Card 1 -->
                     <div class="bg-white rounded-lg shadow overflow-hidden border" data-aos="zoom-in-up">
                         <a href="{{ route('event-detail',['id' => $event['_id']]) }}">
-                            <img src="{{ asset('/storage/poster/' . $event['poster']) }}"
+                            <img src="{{ \App\Support\MediaUrl::url('poster', $event['poster']) }}"
                                 class="w-full aspect-[4/3] object-contain" />
                             <div class="p-4">
                                 <h3 class="font-bold text-lg mb-1">{{ $event['title'] }}</h3>

@@ -218,7 +218,7 @@
                         id="user-menu-button" aria-expanded="false" data-dropdown-toggle="dropdown">
                         <span class="sr-only">Open user menu</span>
                         <img class="w-8 h-8 rounded-full"
-                            src="{{ asset('/storage/profilePicture/' . $jwt_user['profile_picture']) }}"
+                            src="{{ \App\Support\MediaUrl::url('profilePicture', $jwt_user['profile_picture']) }}"
                             alt="user photo" />
                     </button>
                     <!-- Dropdown menu -->

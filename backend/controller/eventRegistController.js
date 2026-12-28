@@ -4,8 +4,7 @@ const User = require("../model/User");
 const eventDetail = require("../model/eventDetail");
 const registration = require("../model/Registration");
 const registDetail = require("../model/registDetail");
-const fs = require("fs");
-const path = require("path");
+const { uploadFile } = require("../config/cloudinary");
 const paymentController = require("../controller/paymentController");
 
 const multer = require("multer");
@@ -89,25 +88,13 @@ const update = async (req, res) => {
 
         try {
             if (req.file) {
-                const ext = path.extname(req.file.originalname);
-                const filename = `${id}${ext}`;
-                const saveDir = path.join(
-                    __dirname,
-                    "../../frontend/storage/app/public/payment"
-                );
-                const savePath = path.join(saveDir, filename);
-
-                // Hapus file dengan nama yang sama (hanya nama saja, bukan ekstensinya)
-                const files = fs.readdirSync(saveDir);
-                files.forEach(file => {
-                    if (path.parse(file).name === id) {
-                        fs.unlinkSync(path.join(saveDir, file));
-                    }
+                regist.payment_proof = await uploadFile({
+                    buffer: req.file.buffer,
+                    originalname: req.file.originalname,
+                    folder: "payment",
+                    publicId: id,
+                    resourceType: "auto",
                 });
-
-                fs.writeFileSync(savePath, req.file.buffer);
-
-                regist.payment_proof = filename;
                 regist.payment_status = "Menunggu Approval";
                 await regist.save();
             }

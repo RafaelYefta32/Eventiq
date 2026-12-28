@@ -7,7 +7,12 @@ use Illuminate\Support\Facades\Http;
 
 class TransactionController extends Controller
 {
-    private $apiUrl = 'http://localhost:3000/api';
+    private $apiUrl;
+
+    public function __construct()
+    {
+        $this->apiUrl = config('services.backend.api_url');
+    }
     /**
      * Display a listing of the resource.
      */
@@ -46,9 +51,9 @@ class TransactionController extends Controller
 
 
         if ($response->successful()) {      
-            $datas = $response->json()['data'][0];
-            $token = $response->json()['transaction']['token'];
-            // dd($datas, $token);
+            $json = $response->json();
+            $datas = $json['data'][0] ?? null;
+            $token = $json['transaction']['token'] ?? null;
 
             return view('Guest_Member.detailTransaksi')->with('data', $datas)->with('user', $user)->with('token', $token);
         } else {

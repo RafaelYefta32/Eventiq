@@ -72,7 +72,7 @@
                                         class="max-w-sm bg-white border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
                                         <a href="#">
                                             <img class="w-full h-48 sm:h-56 md:h-60 lg:h-64 xl:h-72 object-cover rounded-t-lg"
-                                                src="{{ asset('/storage/poster/' . $event['poster']) }}" alt="" />
+                                                src="{{ \App\Support\MediaUrl::url('poster', $event['poster']) }}" alt="" />
                                         </a>
                                         <div class="p-5">
                                             <a href="#">

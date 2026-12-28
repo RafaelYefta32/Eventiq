@@ -7,7 +7,12 @@ use Illuminate\Support\Facades\Http;
 
 class AttendanceController extends Controller
 {
-    private $apiUrl = 'http://localhost:3000/api';
+    private $apiUrl;
+
+    public function __construct()
+    {
+        $this->apiUrl = config('services.backend.api_url');
+    }
     /**
      * Display a listing of the resource.
      */
@@ -164,24 +169,24 @@ class AttendanceController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
-        $data = $request->all();
-        // dd($data, $id);
+        if (!$request->hasFile('sertifikat')) {
+            return redirect()->back()->with('scan_error', 'Pilih file sertifikat terlebih dahulu');
+        }
 
-        $upload = Http::attach('sertif', $request->file('sertifikat')->get(),$request->file('sertifikat')->getClientOriginalName())->withHeaders([
-                'Accept' => 'application/json',
+        $upload = Http::attach(
+            'sertif',
+            $request->file('sertifikat')->get(),
+            $request->file('sertifikat')->getClientOriginalName()
+        )->withHeaders([
+            'Accept' => 'application/json',
         ])->post($this->apiUrl . '/attendance/upload/' . $id);
 
-        if($upload->successful()){
+        if ($upload->successful()) {
             session()->flash('success', "Berhasil Upload Sertifikat");
             $datas = $upload->json();
-            // dd($datas);
             return view('panitia.sertifikat')->with('datas', $datas);
         } else {
-            session()->flash('scan_error', $upload->json()['message']);
-            $datas = $upload->json();
-            // dd($datas);
-            return view('panitia.sertifikat')->with('datas', $datas);
+            return redirect()->back()->with('scan_error', $upload->json()['message'] ?? 'Gagal mengupload sertifikat');
         }
     }
 

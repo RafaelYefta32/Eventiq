@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'midtrans' => [
+        'is_production' => filter_var(env('MIDTRANS_IS_PRODUCTION', false), FILTER_VALIDATE_BOOLEAN),
+        'client_key' => env('MIDTRANS_CLIENT_KEY'),
+    ],
+
+    'backend' => [
+        'api_url' => rtrim(env('BACKEND_API_URL', 'http://localhost:3000/api'), '/'),
+    ],
+
 ];

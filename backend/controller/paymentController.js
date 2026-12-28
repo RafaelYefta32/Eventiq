@@ -166,10 +166,12 @@ const midtransTransaction = async (req, req2) => {
         };
     } catch (error) {
         console.error("Midtrans error:", error.message);
-        // res.status(500).json({
-        //     message: "Failed to create transaction",
-        //     error,
-        // });
+        return {
+            transaction: null,
+            token: null,
+            redirect_url: null,
+            error: error.message,
+        };
     }
 };
 
@@ -251,44 +253,50 @@ const update = async (req, res) => {
 
         await regist.save();
 
-        const transporter = nodemailer.createTransport({
-            service: "gmail",
-            auth: {
-                user: "eventiq.web@gmail.com",
-                pass: "oqiajzmdcrjeszxg", // App Password
-            },
-        });
-
         if (body.status === "Disetujui") {
-            const mailOptions = {
-                from: "eventiq.web@gmail.com",
-                to: user.email,
-                subject: "Eventiq Notifications",
-                html: `
-                    <p>Hai ${user.name},</p>
-                    <p>Registrasi Anda untuk event <strong>${event.title}</strong> telah disetujui.</p>
-                    <p>Berikut adalah QR Code Anda:</p>
-                    <img src="cid:qrcodeimg" alt="QR Code" />
-                    <p>Silakan tunjukkan QR ini saat hadir di lokasi.</p>
-                    <p>Terima kasih.</p>
-                `,
-                attachments: [
-                    {
-                        filename: "qrcode.png",
-                        content: qrDataUrl.split("base64,")[1],
-                        encoding: "base64",
-                        cid: "qrcodeimg", // referensi untuk tag <img src="cid:qrcodeimg">
+            if (!process.env.MAIL_USER || !process.env.MAIL_PASS) {
+                console.warn("MAIL_USER atau MAIL_PASS belum diset di backend/.env; email tidak dikirim.");
+            } else {
+                const transporter = nodemailer.createTransport({
+                    service: "gmail",
+                    auth: {
+                        user: process.env.MAIL_USER,
+                        pass: process.env.MAIL_PASS,
                     },
-                ],
-            };
+                });
 
-            await transporter.sendMail(mailOptions, function (error, info) {
-                if (error) {
-                    console.log(error);
-                } else {
+                const mailOptions = {
+                    from: {
+                        name: process.env.MAIL_FROM_NAME || "Eventiq",
+                        address: process.env.MAIL_USER,
+                    },
+                    to: user.email,
+                    subject: "Eventiq Notifications",
+                    html: `
+                        <p>Hai ${user.name},</p>
+                        <p>Registrasi Anda untuk event <strong>${event.title}</strong> telah disetujui.</p>
+                        <p>Berikut adalah QR Code Anda:</p>
+                        <img src="cid:qrcodeimg" alt="QR Code" />
+                        <p>Silakan tunjukkan QR ini saat hadir di lokasi.</p>
+                        <p>Terima kasih.</p>
+                    `,
+                    attachments: [
+                        {
+                            filename: "qrcode.png",
+                            content: qrDataUrl.split("base64,")[1],
+                            encoding: "base64",
+                            cid: "qrcodeimg", // referensi untuk tag <img src="cid:qrcodeimg">
+                        },
+                    ],
+                };
+
+                try {
+                    const info = await transporter.sendMail(mailOptions);
                     console.log("Email sent: " + info.response);
+                } catch (mailErr) {
+                    console.error("Failed to send email:", mailErr.message);
                 }
-            });
+            }
         }
 
         res.status(201).json({

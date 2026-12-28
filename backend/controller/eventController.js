@@ -6,8 +6,7 @@ const registration = require("../model/Registration");
 const registDetail = require("../model/registDetail");
 // const upload = require("../middleware/uploadPoster");
 const multer = require("multer");
-const fs = require("fs");
-const path = require("path");
+const { uploadFile, deleteFile } = require("../config/cloudinary");
 
 const upload = multer({ storage: multer.memoryStorage() });
 
@@ -214,23 +213,13 @@ const store = async (req, res) => {
     const savedEvent = await event.save();
 
     if (req.file) {
-      const ext = path.extname(req.file.originalname);
-      const filename = `${savedEvent._id}${ext}`;
-      const posterDir = path.join(__dirname, "../../frontend/storage/app/public/poster");
-
-      // Hapus file dengan nama yang sama
-      const files = fs.readdirSync(posterDir);
-      const baseName = `${savedEvent._id}`;
-      files.forEach((file) => {
-        if (path.parse(file).name === baseName) {
-          fs.unlinkSync(path.join(posterDir, file));
-        }
+      savedEvent.poster = await uploadFile({
+        buffer: req.file.buffer,
+        originalname: req.file.originalname,
+        folder: "poster",
+        publicId: savedEvent._id.toString(),
+        resourceType: "image",
       });
-
-      const savePath = path.join(posterDir, filename);
-      fs.writeFileSync(savePath, req.file.buffer);
-
-      savedEvent.poster = filename;
       await savedEvent.save();
     }
 
@@ -271,24 +260,13 @@ const update = async (req, res) => {
     });
 
     if (req.file) {
-      const ext = path.extname(req.file.originalname);
-      const filename = `${id}${ext}`;
-      const posterDir = path.join(__dirname, "../../frontend/storage/app/public/poster");
-
-      // Hapus file dengan nama sama (hanya nama saja, bukan ekstensinya)
-      const files = fs.readdirSync(posterDir);
-      const baseName = `${id}`;
-      files.forEach((file) => {
-        if (path.parse(file).name === baseName) {
-          fs.unlinkSync(path.join(posterDir, file));
-        }
+      updatedEvent.poster = await uploadFile({
+        buffer: req.file.buffer,
+        originalname: req.file.originalname,
+        folder: "poster",
+        publicId: id,
+        resourceType: "image",
       });
-
-      const savePath = path.join(posterDir, filename);
-      fs.writeFileSync(savePath, req.file.buffer);
-
-      // Update field poster di event
-      updatedEvent.poster = filename;
       await updatedEvent.save();
     }
 
@@ -338,10 +316,11 @@ const destroy = async (req, res) => {
     // Hapus file poster
     const event = await Event.findById(id);
     if (event && event.poster) {
-      const posterPath = path.join(__dirname, "../../frontend/storage/app/public/poster", event.poster);
-      if (fs.existsSync(posterPath)) {
-        fs.unlinkSync(posterPath);
-      }
+      await deleteFile({
+        value: event.poster,
+        folder: "poster",
+        resourceType: "image",
+      });
     }
     const deletedEvent = await Event.findByIdAndDelete(id);
 

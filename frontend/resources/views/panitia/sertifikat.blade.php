@@ -21,19 +21,43 @@
                 </thead>
                 <tbody>
                     @foreach ($datas['attendance'] as $index => $data)
-                    {{-- {{ $data['registration']['_id'] }} --}}
+                        @php
+                            $uploadedFile = $data['registration']['certificate']
+                                ?? (is_array($data['attendance'] ?? null) && isset($data['attendance']['certificate'])
+                                    ? $data['attendance']['certificate']
+                                    : null);
+                            $isUploaded = !empty($uploadedFile);
+                        @endphp
                         <tr class="border-b">
                             <td class="p-2">{{ $index + 1 }}</td>
                             <td class="p-2">{{ $data['user']['name'] }}</td>
                             <td class="p-2">{{ $data['user']['email'] }}</td>
                             <td class="p-2">
-                                {{ $data['canUploadSertif'] ? "Sudah memenuhi syarat" : "Belum Memenuhi Syarat" }}
+                                @if ($isUploaded)
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        Sudah Diupload
+                                    </span>
+                                    <a href="{{ \App\Support\MediaUrl::url('sertifikat', $uploadedFile) }}" target="_blank"
+                                        class="ml-2 text-blue-600 hover:underline text-xs font-medium">
+                                        Lihat
+                                    </a>
+                                @elseif ($data['canUploadSertif'])
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                        Sudah memenuhi syarat
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                                        Belum Memenuhi Syarat
+                                    </span>
+                                @endif
                             </td>
                             <td class="p-2">
                                 @if ($data['canUploadSertif'])
                                     <button type="button" data-modal-target="upload{{ $data['registration']['_id'] }}"
                                         data-modal-toggle="upload{{ $data['registration']['_id'] }}"
-                                        class="focus:outline-none text-white bg-green-700 hover:bg-green-800 focus:ring-4 focus:ring-green-300 font-medium rounded-lg text-sm px-4 py-2 me-2 mb-2 dark:bg-green-600 dark:hover:bg-green-700 dark:focus:ring-green-800">Upload</button>
+                                        class="focus:outline-none text-white {{ $isUploaded ? 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-300' : 'bg-green-700 hover:bg-green-800 focus:ring-green-300' }} focus:ring-4 font-medium rounded-lg text-sm px-4 py-2 me-2 mb-2">
+                                        {{ $isUploaded ? 'Ganti Sertifikat' : 'Upload' }}
+                                    </button>
                                 @else
                                     <button type="button"
                                         class="focus:outline-none text-white bg-gray-400 cursor-not-allowed font-medium rounded-lg text-sm px-4 py-2 me-2 mb-2"
@@ -99,7 +123,7 @@
                                                                 class="block mt-2 text-sm text-green-600"></span>
                                                         </div>
                                                         <input id="dropzone-file-{{ $data['registration']['_id'] }}"
-                                                            name="sertifikat" type="file" class="hidden"
+                                                            name="sertifikat" type="file" class="hidden" required
                                                             accept=".svg,.png,.jpg,.jpeg,.gif"
                                                             onchange="document.getElementById('file-name-{{ $data['registration']['_id'] }}').innerText = this.files.length > 0 ? this.files[0].name : '';">
                                                     </label>

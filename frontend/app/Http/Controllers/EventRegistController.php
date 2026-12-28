@@ -7,7 +7,12 @@ use Illuminate\Support\Facades\Http;
 
 class EventRegistController extends Controller
 {
-    private $apiUrl = 'http://localhost:3000/api';
+    private $apiUrl;
+
+    public function __construct()
+    {
+        $this->apiUrl = config('services.backend.api_url');
+    }
     /**
      * Display a listing of the resource.
      */

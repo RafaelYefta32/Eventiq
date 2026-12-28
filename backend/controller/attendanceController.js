@@ -5,8 +5,7 @@ const eventDetail = require("../model/eventDetail");
 const registration = require("../model/Registration");
 const registDetail = require("../model/registDetail");
 const attendance = require("../model/Attendance");
-const fs = require("fs");
-const path = require("path");
+const { uploadFile } = require("../config/cloudinary");
 
 const multer = require("multer");
 const upload = multer({ storage: multer.memoryStorage() });
@@ -247,39 +246,39 @@ const update = async (req, res) => {
             const event = await Event.findById(regist.id_event);
 
             if (req.file) {
-                const ext = path.extname(req.file.originalname);
-                const filename = `${id}${ext}`;
-                const dirPath = path.join(
-                    __dirname,
-                    "../../frontend/storage/app/public/sertifikat"
-                );
-                // Hapus file dengan nama yang sama (tanpa memperhatikan ekstensi)
-                const files = fs.readdirSync(dirPath);
-                files.forEach(file => {
-                    if (path.parse(file).name === id) {
-                        fs.unlinkSync(path.join(dirPath, file));
-                    }
+                const certificateUrl = await uploadFile({
+                    buffer: req.file.buffer,
+                    originalname: req.file.originalname,
+                    folder: "sertifikat",
+                    publicId: id,
+                    resourceType: "auto",
                 });
-
-                const savePath = path.join(dirPath, filename);
-                fs.writeFileSync(savePath, req.file.buffer);
 
                 const registDetList = await registDetail.find({
                     id_regist: id,
                 });
 
-                // Update attendance by id_regist
+                // Update certificate on registration
                 await registration.findByIdAndUpdate(id, {
-                    certificate: filename,
+                    certificate: certificateUrl,
                 });
 
-                // Update attendance by id_regist_detail for each registDet
+                // Update certificate on attendance by id_regist
+                await attendance.updateMany(
+                    { id_regist: id },
+                    { certificate: certificateUrl }
+                );
+
+                // Update certificate on registDetail and attendance by id_regist_detail
                 if (registDetList && registDetList.length > 0) {
                     for (const det of registDetList) {
                         await registDetail.findByIdAndUpdate(det._id, {
-                            certificate: filename,
+                            certificate: certificateUrl,
                         });
-                        // console.log(det)
+                        await attendance.updateMany(
+                            { id_regist_detail: det._id },
+                            { certificate: certificateUrl }
+                        );
                     }
                 }
             }
@@ -289,51 +288,59 @@ const update = async (req, res) => {
                 payment_status: "Approved",
             });
 
-            const registrationsWithDetails = await Promise.all(
-                registrations.map(async (regist) => {
-                    // Ambil semua registration detail untuk registration ini
-                    const details = await registDetail.find({
-                        id_regist: regist._id,
-                    });
-
-                    // Cek apakah memiliki registration detail
-                    const hasRegistDetail = details.length > 0;
-
-                    let attendanceData = null;
-                    let canUploadSertif = false;
-
-                    if (hasRegistDetail) {
-                        // Ambil semua attendance untuk registration detail ini
-                        const attendances = await attendance.find({
-                            id_regist_detail: {
-                                $in: details.map((d) => d._id),
-                            },
-                        });
-                        attendanceData = attendances.map(
-                            (a) => a?.toObject?.() || a
-                        );
-                        canUploadSertif =
-                            attendances.length === details.length &&
-                            details.length > 0;
-                    } else {
-                        // Ambil attendance langsung dari registration
-                        const attend = await attendance.findOne({
+            const registrationsWithDetails = (
+                await Promise.all(
+                    registrations.map(async (regist) => {
+                        // Ambil semua registration detail untuk registration ini
+                        const details = await registDetail.find({
                             id_regist: regist._id,
                         });
-                        attendanceData = attend ? attend : null;
-                        canUploadSertif = true;
-                    }
 
-                    const user = await User.findById(regist.id_user);
+                        // Cek apakah memiliki registration detail
+                        const hasRegistDetail = details.length > 0;
 
-                    return {
-                        registration: regist?.toObject?.() || regist,
-                        attendance: attendanceData,
-                        user: user?.toObject?.() || user,
-                        canUploadSertif,
-                    };
-                })
-            );
+                        let attendanceData = null;
+                        let canUploadSertif = false;
+
+                        if (hasRegistDetail) {
+                            // Ambil semua attendance untuk registration detail ini
+                            const attendances = await attendance.find({
+                                id_regist_detail: {
+                                    $in: details.map((d) => d._id),
+                                },
+                            });
+                            attendanceData = attendances.map(
+                                (a) => a?.toObject?.() || a
+                            );
+                            canUploadSertif =
+                                attendances.length === details.length &&
+                                details.length > 0;
+                            if (!canUploadSertif) {
+                                return null;
+                            }
+                        } else {
+                            // Ambil attendance langsung dari registration
+                            const attend = await attendance.findOne({
+                                id_regist: regist._id,
+                            });
+                            attendanceData = attend ? attend : null;
+                            canUploadSertif = !!attend;
+                            if (!attend) {
+                                return null;
+                            }
+                        }
+
+                        const user = await User.findById(regist.id_user);
+
+                        return {
+                            registration: regist?.toObject?.() || regist,
+                            attendance: attendanceData,
+                            user: user?.toObject?.() || user,
+                            canUploadSertif,
+                        };
+                    })
+                )
+            ).filter((item) => item !== null);
 
             res.status(200).json({
                 title: event.title,
@@ -345,27 +352,22 @@ const update = async (req, res) => {
             const event = await Event.findById(regist.id_event);
 
             if (req.file) {
-                const ext = path.extname(req.file.originalname);
-                const filename = `${id}${ext}`;
-                const dirPath = path.join(
-                    __dirname,
-                    "../../frontend/storage/app/public/sertifikat"
-                );
-                // Hapus file dengan nama yang sama (tanpa memperhatikan ekstensi)
-                const files = fs.readdirSync(dirPath);
-                files.forEach(file => {
-                    if (path.parse(file).name === id) {
-                        fs.unlinkSync(path.join(dirPath, file));
-                    }
+                const certificateUrl = await uploadFile({
+                    buffer: req.file.buffer,
+                    originalname: req.file.originalname,
+                    folder: "sertifikat",
+                    publicId: id,
+                    resourceType: "auto",
                 });
 
-                const savePath = path.join(dirPath, filename);
-                fs.writeFileSync(savePath, req.file.buffer);
-
-                // Update attendance by id_regist
+                // Update certificate on registDetail and attendance
                 await registDetail.findByIdAndUpdate(id, {
-                    certificate: filename,
+                    certificate: certificateUrl,
                 });
+                await attendance.updateMany(
+                    { id_regist_detail: id },
+                    { certificate: certificateUrl }
+                );
             }
 
             const registDetailList = await registDetail.find({
@@ -406,6 +408,10 @@ const update = async (req, res) => {
                 title: event.title,
                 title_sesi: eventDet.title,
                 attendance: registrationsWithDetails,
+            });
+        } else {
+            return res.status(404).json({
+                message: "Data registrasi tidak ditemukan",
             });
         }
     } catch (err) {

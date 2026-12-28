@@ -10,7 +10,12 @@ use Illuminate\Support\Facades\Session;
 
 class AuthController extends Controller
 {
-    private $apiUrl = 'http://localhost:3000/api';
+    private $apiUrl;
+
+    public function __construct()
+    {
+        $this->apiUrl = config('services.backend.api_url');
+    }
     /**
      * Display the login view.
      */

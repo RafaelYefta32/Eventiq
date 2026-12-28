@@ -5,7 +5,7 @@
     <div class="max-w-6xl mx-auto px-6 py-10 grid md:grid-cols-3 gap-6 mt-10">
         <div class="md:col-span-2">
             <div class="w-full aspect-[3/2] shadow-lg shadow-gray-500 rounded-lg overflow-hidden">
-                <img src="{{ asset('/storage/poster/' . $events['poster']) }}"
+                <img src="{{ \App\Support\MediaUrl::url('poster', $events['poster']) }}"
                     class="rounded-lg w-full h-full object-cover" />
             </div>
 
@@ -119,7 +119,7 @@
                                 </p>
                                 <p class="text-sm text-gray-600">
                                     <strong>Registrasi Khusus:</strong>
-                                    {{ $session['require_regist'] ? 'Ya' : 'Tidak' }}
+                                    {{ !empty($session['require_regist']) ? 'Ya' : 'Tidak' }}
                                 </p>
                             </div>
                         @endforeach

@@ -7,7 +7,7 @@
 
             <!-- Foto Profil -->
             <div class="flex items-center mb-6">
-                <img src="{{ asset('/storage/profilePicture/'.$jwt_user['profile_picture']) }}" alt="Foto Profil"
+                <img src="{{ \App\Support\MediaUrl::url('profilePicture', $jwt_user['profile_picture']) }}" alt="Foto Profil"
                     class="w-24 h-24 rounded-full mr-4">
                 <div>
                     <h3 class="text-xl font-semibold">{{ $jwt_user['name'] }}</h3>

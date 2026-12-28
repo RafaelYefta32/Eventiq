@@ -30,7 +30,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Kartu Event -->
             <div class="border rounded-lg overflow-hidden shadow-sm">
-                <img src="{{ asset('/storage/poster/' . $data['event']['poster']) }}" alt="Gambar Tiket"
+                <img src="{{ \App\Support\MediaUrl::url('poster', $data['event']['poster']) }}" alt="Gambar Tiket"
                     class="w-full object-cover">
                 <div class="p-4">
                     <h2 class="font-semibold text-lg truncate">{{ $data['event']['title'] }}</h2>

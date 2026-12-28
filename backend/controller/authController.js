@@ -27,7 +27,7 @@ const login = async (req, res) => {
                 email: user.email,
                 role: user.role,
             }, 
-            "eo_system_secret_key", 
+            process.env.JWT_SECRET_KEY,
             {expiresIn: '1h',}
         );
 
@@ -51,7 +51,7 @@ const verifyToken = (req, res, next) => {
     const token = authHeader.replace('Bearer ', '');
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
         req.user = decoded; // bisa berisi id, email, dll sesuai payload
         next();
     } catch (err) {
