@@ -17,7 +17,10 @@ async function connectDB() {
     }
     if (!cachedConnection) {
         cachedConnection = mongoose
-            .connect(process.env.MONGODB_URI, { dbName: 'eventiqdb' })
+            .connect(process.env.MONGODB_URI, {
+                dbName: 'eventiqdb',
+                serverSelectionTimeoutMS: 8000,
+            })
             .then((m) => {
                 console.log('Connected to MongoDB:', m.connection.name);
                 return m.connection;

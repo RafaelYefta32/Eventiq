@@ -23,6 +23,12 @@ return Application::configure(basePath: dirname(__DIR__))
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->report(function (\Throwable $e) {
-            error_log('EVENTIQ_ERR: ' . get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+            $trace = array_slice(explode("\n", $e->getTraceAsString()), 0, 5);
+            error_log(
+                'EVENTIQ_ERR: ' . get_class($e) . ': ' . $e->getMessage() .
+                ' @ ' . $e->getFile() . ':' . $e->getLine() . "\n" .
+                implode("\n", $trace)
+            );
+            return false;
         });
     })->create();

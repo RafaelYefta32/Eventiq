@@ -26,29 +26,38 @@ class AuthController extends Controller
 
     public function register(Request $request): RedirectResponse
     {
-        $register = Http::post($this->apiUrl . '/users/create', [
-            'name' => $request->input('name'),
-            'email' => $request->input('email'),
-            'password' => $request->input('password'),
-            'phone_number' => $request->input('phone_number'),
-            'role' => $request->input('role'),
-        ]);
-        if($register->successful()){
-            session()->flash('success', 'Registrasi Berhasil, Silahkan Login');
-            return redirect()->route('login');
+        try {
+            $register = Http::timeout(15)->post($this->apiUrl . '/users/create', [
+                'name' => $request->input('name'),
+                'email' => $request->input('email'),
+                'password' => $request->input('password'),
+                'phone_number' => $request->input('phone_number'),
+                'role' => $request->input('role'),
+            ]);
+            if ($register->successful()) {
+                session()->flash('success', 'Registrasi Berhasil, Silahkan Login');
+                return redirect()->route('login');
+            }
+            return redirect()->back()->withErrors(['error' => $register->json('message') ?? 'Registrasi gagal (HTTP ' . $register->status() . ')']);
+        } catch (\Throwable $e) {
+            error_log('EVENTIQ_API_EXC register: url=' . $this->apiUrl . '/users/create msg=' . $e->getMessage());
+            return redirect()->back()->withErrors(['error' => 'Gagal terhubung ke server backend']);
         }
-        return redirect()->back()->withErrors(['error' => $register->json()['message']]);
     }
 
     public function login(Request $request): RedirectResponse
     {
-        $login = Http::post($this->apiUrl . '/login', [
-            'email' => $request->input('email'),
-            'password' => $request->input('password'),
-        ]);
+        try {
+            $login = Http::timeout(15)->post($this->apiUrl . '/login', [
+                'email' => $request->input('email'),
+                'password' => $request->input('password'),
+            ]);
+        } catch (\Throwable $e) {
+            error_log('EVENTIQ_API_EXC login: url=' . $this->apiUrl . '/login msg=' . $e->getMessage());
+            return redirect()->back()->withErrors(['error' => 'Gagal terhubung ke server backend']);
+        }
 
-        // dd($login->json());
-        if ($login->successful()) {
+        if ($login->successful() && isset($login->json()['data']['user'])) {
             session([
                 'jwt_token' => $login->json()['data']['token'], // simpan token ke session
                 'jwt_user' => $login->json()['data']['user'], // simpan user info ke session
@@ -69,7 +78,7 @@ class AuthController extends Controller
             }
             
         } else {
-            return redirect()->back()->withErrors(['error' => $login->json()['message']]);
+            return redirect()->back()->withErrors(['error' => $login->json('message') ?? 'Login gagal (HTTP ' . $login->status() . ')']);
         }
 
     }
