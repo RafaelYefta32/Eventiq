@@ -20,8 +20,11 @@ class AttendanceController extends Controller
     {
         //
         // dd($request->all());
-        // Ambil dari session jika ada, fallback ke request jika tidak
-        $data = session('data') ?? $request->all();
+        // Prioritaskan data baru dari request (misal pindah sesi/event), fallback ke session
+        $data = $request->filled('id') ? $request->all() : (session('data') ?? $request->all());
+        if ($request->filled('id')) {
+            session()->put('data', $data);
+        }
         // dd($data);
         // Cegah proses jika tidak ada data sama sekali
         if (empty($data)) {
@@ -120,22 +123,16 @@ class AttendanceController extends Controller
                 ]);
                 
                 if($store->successful()){
-                    // Set session flash message for success
-                    // session()->flash('success', "Berhasil Melakukan Scan");
-                    // // Return view with data
                     $data = $store->json();
-                    // return view('panitia.scan')->with('data', $data)->with('success', "Berhasil Melakukan Scan");
                     session()->flash('success', 'Berhasil Melakukan Scan');
                     session()->put('data', $data);
-                    // dd($data);
 
                     return redirect()->route('panitia-scan');
                 } else {
-                    session()->flash('scan_error', $store->json()["message"]);
-                    // Return view with data
-                    $data = $store->json()['data'];
+                    $resJson = $store->json();
+                    session()->flash('scan_error', $resJson['message'] ?? 'Gagal melakukan scan');
+                    $data = $resJson['data'] ?? $datas;
                     session()->put('data', $data);
-                    // dd($data, $store->json()["message"]);
                     return redirect()->route('panitia-scan');
                 }
             } else {

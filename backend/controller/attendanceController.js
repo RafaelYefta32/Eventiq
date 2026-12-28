@@ -155,10 +155,23 @@ const indexScan = async (req, res) => {
 const store = async (req, res) => {
     let eventDet = null;
     const body = req.body;
-    try {
-        console.log("ini body",body);
+    const buildScanMeta = () => ({
+        id: body.id,
+        id2: body.id2 || null,
+        tipe: body.tipe,
+        title: body.title,
+        title_sesi: (eventDet && eventDet.title) || body.title_sesi || null,
+    });
 
-        let detail;
+    try {
+        console.log("ini body", body);
+
+        if (body.id2) {
+            eventDet = await eventDetail.findById(body.id2);
+        }
+
+        const isSessionScan = body.tipe === "Sesi" || body.tipe === "Event Sesi";
+        let detail = null;
         if (body.id2) {
             detail = await registDetail.findOne({
                 id_event_detail: body.id2,
@@ -168,13 +181,16 @@ const store = async (req, res) => {
 
         console.log("ini detail:", detail);
 
-        if (detail && detail != null) {
-            eventDet = await eventDetail.findById(detail.id_event_detail);
+        if (isSessionScan && !detail) {
+            return res.status(400).json({
+                message: "Peserta tidak terdaftar di sesi ini",
+                data: buildScanMeta(),
+            });
         }
 
         // Cek apakah sudah ada data attendance dengan id yang sama
         let existingAttendance;
-        if (body.tipe === "Sesi" || body.tipe === "Event Sesi") {
+        if (isSessionScan) {
             existingAttendance = await attendance.findOne({
                 id_regist_detail: detail._id,
             });
@@ -185,20 +201,15 @@ const store = async (req, res) => {
         }
 
         if (existingAttendance) {
-            return res.status(500).json({
+            return res.status(400).json({
                 message: "Peserta Sudah melakukan Scan",
-                data:{
-                    id: body.id,
-                    tipe: body.tipe,
-                    title: body.title,
-                    title_sesi: eventDet && eventDet.title ? eventDet.title : null,
-                }
+                data: buildScanMeta(),
             });
         }
 
         // Jika belum ada, buat data attendance baru
         let newAttendance;
-        if (body.tipe === "Sesi" || body.tipe === "Event Sesi") {
+        if (isSessionScan) {
             newAttendance = new attendance({
                 id_regist_detail: detail._id,
             });
@@ -209,23 +220,14 @@ const store = async (req, res) => {
         }
 
         await newAttendance.save();
-        // console.log("title sesii",eventDet.title)
         res.status(200).json({
             message: "Berhasil Melakukan Scan",
-            id: body.id,
-            tipe: body.tipe,
-            title: body.title,
-            title_sesi: eventDet && eventDet.title ? eventDet.title : null,
+            ...buildScanMeta(),
         });
     } catch (err) {
         res.status(500).json({
             message: err.message,
-            data: {
-                id: body.id,
-                tipe: body.tipe,
-                title: body.title,
-                title_sesi: eventDet && eventDet.title ? eventDet.title : null,
-            },
+            data: buildScanMeta(),
         });
     }
 };
