@@ -11,6 +11,9 @@ const RegistDetail = require('./model/registDetail');
 const Attendance = require('./model/Attendance');
 
 const DEFAULT_PASSWORD = 'password123';
+const DEFAULT_PP_URL =
+  process.env.DEFAULT_PP_URL ||
+  'https://res.cloudinary.com/w3mrvs8v/image/upload/v1798459574/eventiq/profilePicture/defaultpp.jpg';
 
 function daysFromNow(days, hour = 9, minute = 0) {
   const d = new Date();
@@ -70,7 +73,7 @@ async function seed() {
       phone_number: '081200000001',
       role: 'Admin',
       status: 'Active',
-      profile_picture: 'defaultpp.jpg',
+      profile_picture: DEFAULT_PP_URL,
     },
     hashedPassword
   );
@@ -82,7 +85,7 @@ async function seed() {
       phone_number: '081200000002',
       role: 'Panitia',
       status: 'Active',
-      profile_picture: 'defaultpp.jpg',
+      profile_picture: DEFAULT_PP_URL,
     },
     hashedPassword
   );
@@ -94,7 +97,7 @@ async function seed() {
       phone_number: '081200000003',
       role: 'Keuangan',
       status: 'Active',
-      profile_picture: 'defaultpp.jpg',
+      profile_picture: DEFAULT_PP_URL,
     },
     hashedPassword
   );
@@ -106,7 +109,7 @@ async function seed() {
       phone_number: '081200000004',
       role: 'Member',
       status: 'Active',
-      profile_picture: 'defaultpp.jpg',
+      profile_picture: DEFAULT_PP_URL,
     },
     hashedPassword
   );
@@ -118,7 +121,7 @@ async function seed() {
       phone_number: '081200000005',
       role: 'Member',
       status: 'Active',
-      profile_picture: 'defaultpp.jpg',
+      profile_picture: DEFAULT_PP_URL,
     },
     hashedPassword
   );

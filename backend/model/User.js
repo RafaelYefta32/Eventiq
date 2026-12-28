@@ -30,7 +30,9 @@ const userSchema = new mongoose.Schema({
   },
   profile_picture: {
     type: String,
-    default: 'defaultpp.jpg',
+    default: () =>
+      process.env.DEFAULT_PP_URL ||
+      'https://res.cloudinary.com/w3mrvs8v/image/upload/v1798459574/eventiq/profilePicture/defaultpp.jpg',
   },
   createdAt: {
         type: Date,
